@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import IntroExperience from "./intro-experience";
+import LotusWelcome from "./lotus-welcome";
 import "./login/login.css";
 import "./intro.css";
 
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <IntroExperience />;
+	return <LotusWelcome />;
 }

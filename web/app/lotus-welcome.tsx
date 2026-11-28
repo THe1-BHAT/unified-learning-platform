@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const subscribeToReducedMotion = (onChange: () => void) => {
@@ -10,10 +11,10 @@ const subscribeToReducedMotion = (onChange: () => void) => {
   return () => mediaQuery.removeEventListener("change", onChange);
 };
 
-export default function LotusWelcome({ children }: { children: ReactNode }) {
+export default function LotusWelcome() {
+  const router = useRouter();
   const reducedMotion = useSyncExternalStore(subscribeToReducedMotion, getReducedMotion, () => false);
   const [stage, setStage] = useState<"blooming" | "leaving" | "hidden">("blooming");
-  const [pageRevealed, setPageRevealed] = useState(false);
   const started = useRef(false);
   const revealTimer = useRef<number | undefined>(undefined);
   const hideTimer = useRef<number | undefined>(undefined);
@@ -22,25 +23,24 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
     if (started.current) return;
     started.current = true;
     if (revealTimer.current !== undefined) window.clearTimeout(revealTimer.current);
-    setPageRevealed(true);
     setStage("leaving");
-    hideTimer.current = window.setTimeout(() => setStage("hidden"), 950);
-  }, []);
+    hideTimer.current = window.setTimeout(() => router.replace("/login"), 900);
+  }, [router]);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    if (reducedMotion) {
+      router.replace("/login");
+      return;
+    }
     revealTimer.current = window.setTimeout(reveal, 7400);
     return () => {
       if (revealTimer.current !== undefined) window.clearTimeout(revealTimer.current);
       if (hideTimer.current !== undefined) window.clearTimeout(hideTimer.current);
     };
-  }, [reveal, reducedMotion]);
+  }, [reveal, reducedMotion, router]);
 
   return (
     <>
-      <div className={`intro-content${pageRevealed || reducedMotion ? " is-revealed" : ""}`} aria-hidden={!pageRevealed && !reducedMotion} inert={!pageRevealed && !reducedMotion}>
-        {children}
-      </div>
       {!reducedMotion && stage !== "hidden" && (
         <section className={`lotus-splash${stage === "leaving" ? " is-leaving" : ""}`} role="dialog" aria-modal="true" aria-labelledby="lotus-welcome-title">
           <div className="lotus-splash-shade" aria-hidden="true" />
