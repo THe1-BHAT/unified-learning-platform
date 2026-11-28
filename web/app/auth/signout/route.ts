@@ -27,8 +27,8 @@ async function handleSignOut(request: NextRequest) {
     }
   }
 
-  const loginUrl = new URL("/login", getPublicOrigin(request));
-  const response = NextResponse.redirect(loginUrl, { status: 303 });
+  const homeUrl = new URL("/", getPublicOrigin(request));
+  const response = NextResponse.redirect(homeUrl, { status: 303 });
   for (const cookie of request.cookies.getAll()) {
     if (cookie.name.startsWith("sb-")) {
       response.cookies.delete(cookie.name);
