@@ -1898,3 +1898,20 @@ body::before {
 .lotus-welcome-brand,.lotus-welcome-center,.lotus-welcome-enter,.lotus-welcome-footnote{z-index:3}
 .lotus-welcome.is-leaving .lotus-welcome-finish{opacity:0;transition:opacity .45s ease}
 @media(prefers-reduced-motion:reduce){.lotus-welcome-finish{display:none}}
+/* Actual petal choreography, with separate fixed areas so the enter control stays clear. */
+.lotus-welcome-brand{position:absolute;top:clamp(22px,4vh,52px);left:24px;right:24px;width:auto}
+.lotus-welcome-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 18px 50px rgba(0,0,0,.3));animation:lotus-static-cinematic-open 7.4s cubic-bezier(.2,.7,.2,1) both}
+.lotus-welcome-center{position:absolute;left:20px;right:20px;bottom:clamp(142px,18vh,210px);margin:0;z-index:3}
+.lotus-welcome-enter{position:absolute;left:20px;right:20px;bottom:clamp(46px,7vh,78px);width:max-content;max-width:calc(100vw - 40px);margin:0 auto;white-space:nowrap;z-index:4}
+.lotus-welcome-enter:hover{transform:translateY(-2px)}
+.lotus-welcome-footnote{position:absolute;left:0;right:0;bottom:15px;text-align:center;z-index:3}
+.lotus-welcome-bloom{display:none}
+.lotus-cinematic-flower{position:absolute;left:50%;top:52%;width:min(82vw,720px);height:min(78vh,680px);overflow:visible;transform:translate(-50%,-50%);filter:drop-shadow(0 22px 38px rgba(34,5,22,.42));z-index:0}
+.lotus-cinematic-petal{transform-box:view-box;transform-origin:50% 89.3%;opacity:0;animation:lotus-static-petal-open 4.7s var(--petal-delay,0s) cubic-bezier(.2,.8,.2,1) both}
+.lotus-petal-outer-left{--petal-angle:-67deg;--petal-delay:1s}.lotus-petal-mid-left{--petal-angle:-46deg;--petal-delay:.72s}.lotus-petal-inner-left{--petal-angle:-24deg;--petal-delay:.42s}.lotus-petal-center{--petal-angle:0deg;--petal-delay:.12s}.lotus-petal-inner-right{--petal-angle:24deg;--petal-delay:.42s}.lotus-petal-mid-right{--petal-angle:46deg;--petal-delay:.72s}.lotus-petal-outer-right{--petal-angle:67deg;--petal-delay:1s}
+.lotus-cinematic-petal path{stroke:rgba(255,242,248,.58);stroke-width:2;stroke-linejoin:round}
+.lotus-cinematic-core{opacity:0;transform-box:view-box;transform-origin:50% 86.8%;animation:lotus-static-core-glow 1.4s 4.1s ease-out both}
+@keyframes lotus-static-petal-open{0%{opacity:0;transform:rotate(0deg) scale(.1,.13)}22%{opacity:.88;transform:rotate(0deg) scale(.36,.42)}74%{opacity:1;transform:rotate(var(--petal-angle)) scale(1.07)}88%{opacity:1;transform:rotate(var(--petal-angle)) scale(.98)}100%{opacity:1;transform:rotate(var(--petal-angle)) scale(1)}}
+@keyframes lotus-static-core-glow{0%{opacity:0;transform:scale(.15)}45%{opacity:1;transform:scale(1.5)}100%{opacity:.9;transform:scale(1)}}
+.lotus-welcome.is-leaving .lotus-cinematic-flower{transform:translate(-50%,-50%) scale(1.24);opacity:0;transition:transform .85s cubic-bezier(.2,.8,.2,1),opacity .75s ease}
+@media(max-width:560px){.lotus-welcome-brand{top:22px;left:16px;right:16px}.lotus-welcome-center{bottom:clamp(136px,19vh,176px)}.lotus-welcome-enter{bottom:78px}.lotus-welcome-footnote{bottom:15px}.lotus-cinematic-flower{top:49%;width:98vw;height:58vh}}

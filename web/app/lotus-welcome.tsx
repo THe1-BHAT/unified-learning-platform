@@ -47,6 +47,7 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
           <div className="lotus-splash-shade" aria-hidden="true" />
           <div className="lotus-splash-aurora" aria-hidden="true" />
           <div className="lotus-splash-bloom-finish" aria-hidden="true">
+            <LotusBloomIllustration />
             <span className="lotus-finish-halo" />
             <span className="lotus-finish-ring lotus-finish-ring-one" />
             <span className="lotus-finish-ring lotus-finish-ring-two" />
@@ -77,5 +78,26 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
         </section>
       )}
     </>
+  );
+}
+
+function LotusBloomIllustration() {
+  return (
+    <svg className="lotus-cinematic-flower" viewBox="0 0 600 560" focusable="false" aria-hidden="true">
+      <defs>
+        <linearGradient id="lotus-petal-rose" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0f6" /><stop offset=".38" stopColor="#f273aa" /><stop offset="1" stopColor="#9d285f" /></linearGradient>
+        <linearGradient id="lotus-petal-pink" x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#ffe8f1" /><stop offset=".42" stopColor="#f49abb" /><stop offset="1" stopColor="#bd3e78" /></linearGradient>
+        <linearGradient id="lotus-petal-deep" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f7b0cf" /><stop offset=".52" stopColor="#d74f8c" /><stop offset="1" stopColor="#76234e" /></linearGradient>
+        <radialGradient id="lotus-petal-core"><stop stopColor="#fff1b5" /><stop offset=".45" stopColor="#e9bb6b" /><stop offset="1" stopColor="#9b6539" /></radialGradient>
+      </defs>
+      <g className="lotus-cinematic-petal lotus-petal-outer-left"><path d="M300 500C174 482 52 393 22 280C151 323 261 420 300 500Z" fill="url(#lotus-petal-deep)" /></g>
+      <g className="lotus-cinematic-petal lotus-petal-mid-left"><path d="M300 500C202 456 106 342 88 196C214 270 292 394 300 500Z" fill="url(#lotus-petal-pink)" /></g>
+      <g className="lotus-cinematic-petal lotus-petal-inner-left"><path d="M300 500C240 430 187 276 240 132C292 235 313 393 300 500Z" fill="url(#lotus-petal-rose)" /></g>
+      <g className="lotus-cinematic-petal lotus-petal-center"><path d="M300 500C252 416 263 241 300 50C337 241 348 416 300 500Z" fill="url(#lotus-petal-rose)" /></g>
+      <g className="lotus-cinematic-petal lotus-petal-inner-right"><path d="M300 500C360 430 413 276 360 132C308 235 287 393 300 500Z" fill="url(#lotus-petal-pink)" /></g>
+      <g className="lotus-cinematic-petal lotus-petal-mid-right"><path d="M300 500C398 456 494 342 512 196C386 270 308 394 300 500Z" fill="url(#lotus-petal-rose)" /></g>
+      <g className="lotus-cinematic-petal lotus-petal-outer-right"><path d="M300 500C426 482 548 393 578 280C449 323 339 420 300 500Z" fill="url(#lotus-petal-deep)" /></g>
+      <ellipse className="lotus-cinematic-core" cx="300" cy="486" rx="35" ry="13" fill="url(#lotus-petal-core)" />
+    </svg>
   );
 }
