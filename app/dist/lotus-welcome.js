@@ -16,7 +16,7 @@
     welcome.classList.add('is-leaving');
     window.setTimeout(() => welcome.remove(), 900);
   };
-  timer = window.setTimeout(dismiss, 6200);
+  timer = window.setTimeout(dismiss, 7400);
   enter.addEventListener('click', dismiss);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') dismiss();

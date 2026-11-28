@@ -1882,3 +1882,19 @@ body::before {
 @keyframes lotus-static-copy-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:560px){.lotus-welcome-brand{gap:9px}.lotus-welcome-brand img{width:130px;height:48px}.lotus-welcome-center{margin-bottom:9vh}.lotus-welcome-center h1{font-size:clamp(44px,13vw,66px)}.lotus-welcome-center>p:last-child{max-width:280px;line-height:1.6}}
 @media(prefers-reduced-motion:reduce){.lotus-welcome:before,.lotus-welcome-bloom>img,.lotus-welcome-brand,.lotus-welcome-center,.lotus-welcome-enter,.lotus-welcome-footnote{animation:none}}
+/* Cinematic bloom finish for the static welcome screen. */
+.lotus-welcome-bloom>img{animation-duration:7.4s}
+.lotus-welcome-center{animation:lotus-static-copy-in 1.2s 2.45s both}
+.lotus-welcome-bloom{z-index:0}
+.lotus-welcome-finish{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;mix-blend-mode:screen}
+.lotus-finish-halo{position:absolute;left:50%;top:52%;width:min(100vw,88vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,242,199,.65),rgba(255,226,161,.24) 24%,rgba(247,194,108,.09) 48%,transparent 70%);filter:blur(20px);opacity:0;transform:translate(-50%,-50%) scale(.28);animation:lotus-static-finish-halo 7.4s ease-out both}
+.lotus-finish-ring{position:absolute;left:50%;top:56%;width:min(75vw,88vh);aspect-ratio:1;border:1px solid rgba(255,232,180,.55);border-radius:50%;box-shadow:0 0 22px rgba(255,220,157,.18),inset 0 0 22px rgba(255,220,157,.1);opacity:0;transform:translate(-50%,-50%) scale(.2);animation:lotus-static-finish-ripple 7.4s ease-out both}
+.lotus-finish-ring-two{animation-delay:-.38s}
+.lotus-finish-flare{position:absolute;inset:-20% -35%;background:linear-gradient(105deg,transparent 39%,rgba(255,248,224,.36) 49%,rgba(255,227,167,.2) 52%,transparent 63%);opacity:0;transform:translateX(-55%);animation:lotus-static-finish-flare 7.4s ease-in-out both}
+@keyframes lotus-static-finish-halo{0%,43%{opacity:0;transform:translate(-50%,-50%) scale(.28)}54%{opacity:.5;transform:translate(-50%,-50%) scale(.78)}68%{opacity:.88;transform:translate(-50%,-50%) scale(1.08)}82%{opacity:.25;transform:translate(-50%,-50%) scale(1.38)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65)}}
+@keyframes lotus-static-finish-ripple{0%,43%{opacity:0;transform:translate(-50%,-50%) scale(.2)}49%{opacity:.48}83%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.72)}}
+@keyframes lotus-static-finish-flare{0%,54%{opacity:0;transform:translateX(-55%)}61%{opacity:.66}75%{opacity:.16;transform:translateX(55%)}83%,100%{opacity:0;transform:translateX(65%)}}
+.lotus-welcome:after{z-index:1}
+.lotus-welcome-brand,.lotus-welcome-center,.lotus-welcome-enter,.lotus-welcome-footnote{z-index:3}
+.lotus-welcome.is-leaving .lotus-welcome-finish{opacity:0;transition:opacity .45s ease}
+@media(prefers-reduced-motion:reduce){.lotus-welcome-finish{display:none}}

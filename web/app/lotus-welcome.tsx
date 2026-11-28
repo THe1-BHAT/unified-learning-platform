@@ -29,7 +29,7 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (reducedMotion) return;
-    revealTimer.current = window.setTimeout(reveal, 6200);
+    revealTimer.current = window.setTimeout(reveal, 7400);
     return () => {
       if (revealTimer.current !== undefined) window.clearTimeout(revealTimer.current);
       if (hideTimer.current !== undefined) window.clearTimeout(hideTimer.current);
@@ -46,6 +46,12 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
           <Image className="lotus-splash-image" src="/brand/lotus-bloom.gif" alt="" fill unoptimized priority sizes="100vw" />
           <div className="lotus-splash-shade" aria-hidden="true" />
           <div className="lotus-splash-aurora" aria-hidden="true" />
+          <div className="lotus-splash-bloom-finish" aria-hidden="true">
+            <span className="lotus-finish-halo" />
+            <span className="lotus-finish-ring lotus-finish-ring-one" />
+            <span className="lotus-finish-ring lotus-finish-ring-two" />
+            <span className="lotus-finish-flare" />
+          </div>
           <div className="lotus-splash-brand" aria-label="NxGenVarsity and Prerana">
             <Image src="/brand/nxgenvarsity-logo.png" alt="NxGenVarsity" width={176} height={61} priority />
             <span className="lotus-splash-cross" aria-hidden="true">&times;</span>
