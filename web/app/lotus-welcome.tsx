@@ -43,7 +43,6 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
       </div>
       {!reducedMotion && stage !== "hidden" && (
         <section className={`lotus-splash${stage === "leaving" ? " is-leaving" : ""}`} role="dialog" aria-modal="true" aria-labelledby="lotus-welcome-title">
-          <Image className="lotus-splash-image" src="/brand/lotus-bloom.gif" alt="" fill unoptimized priority sizes="100vw" />
           <div className="lotus-splash-shade" aria-hidden="true" />
           <div className="lotus-splash-aurora" aria-hidden="true" />
           <div className="lotus-splash-bloom-finish" aria-hidden="true">
@@ -83,7 +82,7 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
 
 function LotusBloomIllustration() {
   return (
-    <svg className="lotus-cinematic-flower" viewBox="0 0 600 560" focusable="false" aria-hidden="true">
+    <svg className="lotus-cinematic-flower" viewBox="0 0 600 560" preserveAspectRatio="none" focusable="false" aria-hidden="true">
       <defs>
         <linearGradient id="lotus-petal-rose" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff0f6" /><stop offset=".38" stopColor="#f273aa" /><stop offset="1" stopColor="#9d285f" /></linearGradient>
         <linearGradient id="lotus-petal-pink" x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#ffe8f1" /><stop offset=".42" stopColor="#f49abb" /><stop offset="1" stopColor="#bd3e78" /></linearGradient>

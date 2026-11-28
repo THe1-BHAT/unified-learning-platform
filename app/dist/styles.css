@@ -1858,7 +1858,7 @@ body::before {
 
 /* Expand the static welcome into a full-screen bloom with a soft cinematic backdrop. */
 .lotus-welcome{isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(24px,4.5vh,58px) clamp(20px,5vw,72px);color:#fff;background:#17231f;transition:opacity .95s ease,visibility .95s ease}
-.lotus-welcome:before{content:'';position:absolute;inset:-5%;z-index:-1;background:url('assets/lotus-bloom.gif') center 48%/cover no-repeat;filter:blur(24px) brightness(.52) saturate(.82);transform:scale(1.1);opacity:.92;animation:lotus-static-aurora 7s ease-in-out infinite alternate}
+.lotus-welcome:before{content:'';position:absolute;inset:-5%;z-index:-1;background:radial-gradient(ellipse at 50% 50%,rgba(111,179,143,.23),transparent 47%),radial-gradient(ellipse at 14% 82%,rgba(220,180,110,.1),transparent 40%);filter:none;transform:none;opacity:1;animation:lotus-static-aurora 7s ease-in-out infinite alternate}
 .lotus-welcome:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(9,20,18,.56),rgba(13,24,22,.03) 27%,rgba(12,23,21,.02) 55%,rgba(8,17,17,.68)),radial-gradient(ellipse at center,transparent 25%,rgba(8,18,16,.38) 100%)}
 .lotus-welcome-brand,.lotus-welcome-center,.lotus-welcome-enter,.lotus-welcome-footnote{position:relative;z-index:2}
 .lotus-welcome-brand{width:min(100%,1100px);animation:lotus-static-copy-in 1.1s .4s both}
@@ -1915,3 +1915,18 @@ body::before {
 @keyframes lotus-static-core-glow{0%{opacity:0;transform:scale(.15)}45%{opacity:1;transform:scale(1.5)}100%{opacity:.9;transform:scale(1)}}
 .lotus-welcome.is-leaving .lotus-cinematic-flower{transform:translate(-50%,-50%) scale(1.24);opacity:0;transition:transform .85s cubic-bezier(.2,.8,.2,1),opacity .75s ease}
 @media(max-width:560px){.lotus-welcome-brand{top:22px;left:16px;right:16px}.lotus-welcome-center{bottom:clamp(136px,19vh,176px)}.lotus-welcome-enter{bottom:78px}.lotus-welcome-footnote{bottom:15px}.lotus-cinematic-flower{top:49%;width:98vw;height:58vh}}
+/* Full-screen SVG bloom on a lotus-free canvas, with a separate button footer. */
+.lotus-welcome{background:radial-gradient(ellipse at 50% 48%,#28473c 0%,#172c28 46%,#091716 100%)}
+.lotus-welcome:before{background:radial-gradient(ellipse at 50% 50%,rgba(111,179,143,.23),transparent 47%),radial-gradient(ellipse at 14% 82%,rgba(220,180,110,.1),transparent 40%);filter:none;transform:none;opacity:1;animation:lotus-static-aurora 7s ease-in-out infinite alternate}
+.lotus-welcome-image{display:none}
+.lotus-welcome-finish{mix-blend-mode:screen}
+.lotus-cinematic-flower{left:0;top:0;width:100vw;height:100svh;max-width:none;max-height:none;transform:none;filter:drop-shadow(0 24px 48px rgba(0,0,0,.3))}
+.lotus-welcome-brand{top:clamp(20px,3.5vh,42px)}
+.lotus-welcome-center{bottom:clamp(158px,20vh,224px)}
+.lotus-welcome-actions{position:absolute;left:0;right:0;bottom:0;z-index:10;box-sizing:border-box;display:grid;justify-items:center;gap:9px;padding:30px 20px 22px;background:linear-gradient(180deg,transparent,rgba(7,15,16,.82) 30%,rgba(7,15,16,.96))}
+.lotus-welcome-enter{position:relative;left:auto;right:auto;bottom:auto;width:min(270px,calc(100vw - 40px));max-width:100%;margin:0;transform:none;justify-content:center;padding:15px 24px;border:0;background:#f5e7c8;color:#20342e;box-shadow:0 10px 32px rgba(0,0,0,.25);font-size:14px;z-index:auto}
+.lotus-welcome-enter:hover{transform:translateY(-2px);background:#fff4d9}
+.lotus-welcome-footnote{position:relative;left:auto;right:auto;bottom:auto;text-align:center;color:rgba(255,255,255,.73);font-size:9px;letter-spacing:.2em;z-index:auto}
+.lotus-welcome.is-leaving .lotus-cinematic-flower{transform:scale(1.18);opacity:0}
+@media(max-width:560px){.lotus-welcome-center{bottom:clamp(158px,22vh,190px)}.lotus-welcome-actions{padding:26px 18px 18px}.lotus-welcome-enter{width:min(100%,330px)}}
+.lotus-welcome-image{display:none}.lotus-welcome-footnote{position:relative;left:auto;right:auto;bottom:auto}
