@@ -15,7 +15,9 @@ export default function LotusWelcome() {
   const router = useRouter();
   const reducedMotion = useSyncExternalStore(subscribeToReducedMotion, getReducedMotion, () => false);
   const [stage, setStage] = useState<"blooming" | "leaving" | "hidden">("blooming");
+  const [showSplash, setShowSplash] = useState(false);
   const started = useRef(false);
+  const initialized = useRef(false);
   const revealTimer = useRef<number | undefined>(undefined);
   const hideTimer = useRef<number | undefined>(undefined);
 
@@ -28,10 +30,19 @@ export default function LotusWelcome() {
   }, [router]);
 
   useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+    const sessionKey = "nxv-lotus-welcome-shown";
+    if (window.sessionStorage.getItem(sessionKey)) {
+      router.replace("/login");
+      return;
+    }
+    window.sessionStorage.setItem(sessionKey, "1");
     if (reducedMotion) {
       router.replace("/login");
       return;
     }
+    setShowSplash(true);
     revealTimer.current = window.setTimeout(reveal, 7400);
     return () => {
       if (revealTimer.current !== undefined) window.clearTimeout(revealTimer.current);
@@ -41,7 +52,7 @@ export default function LotusWelcome() {
 
   return (
     <>
-      {!reducedMotion && stage !== "hidden" && (
+      {showSplash && !reducedMotion && stage !== "hidden" && (
         <section className={`lotus-splash${stage === "leaving" ? " is-leaving" : ""}`} role="dialog" aria-modal="true" aria-labelledby="lotus-welcome-title">
           <div className="lotus-splash-shade" aria-hidden="true" />
           <div className="lotus-splash-aurora" aria-hidden="true" />
