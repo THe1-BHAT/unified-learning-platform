@@ -17,6 +17,7 @@ export default function CursorFlow() {
     if (reduceMotion.matches || isTouch.matches) return;
 
     const points: Point[] = [];
+    const pointerSurface = canvas.parentElement;
     let frame = 0;
     let width = 0;
     let height = 0;
@@ -36,6 +37,15 @@ export default function CursorFlow() {
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
+      if (pointerSurface) {
+        const bounds = pointerSurface.getBoundingClientRect();
+        const x = ((event.clientX - bounds.left) / Math.max(1, bounds.width) - 0.5) * 88;
+        const y = ((event.clientY - bounds.top) / Math.max(1, bounds.height) - 0.5) * 68;
+        pointerSurface.style.setProperty("--pointer-x", `${x.toFixed(1)}px`);
+        pointerSurface.style.setProperty("--pointer-y", `${y.toFixed(1)}px`);
+        pointerSurface.style.setProperty("--pointer-x-reverse", `${(x * -0.65).toFixed(1)}px`);
+        pointerSurface.style.setProperty("--pointer-y-reverse", `${(y * -0.65).toFixed(1)}px`);
+      }
       const next = { x: event.clientX, y: event.clientY, age: 0, force: 0.5 };
       if (previous) {
         const distance = Math.hypot(next.x - previous.x, next.y - previous.y);
