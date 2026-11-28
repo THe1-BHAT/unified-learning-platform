@@ -3,21 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 
-const getWelcomeSeen = () => {
-  try {
-    return window.sessionStorage.getItem("nxv-lotus-welcome-seen") === "1";
-  } catch {
-    return false;
-  }
-};
-
-const subscribeToWelcomeSeen = (onChange: () => void) => {
-  window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
-};
-
 const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 const subscribeToReducedMotion = (onChange: () => void) => {
   const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   mediaQuery.addEventListener("change", onChange);
@@ -25,9 +11,7 @@ const subscribeToReducedMotion = (onChange: () => void) => {
 };
 
 export default function LotusWelcome({ children }: { children: ReactNode }) {
-  const welcomeSeen = useSyncExternalStore(subscribeToWelcomeSeen, getWelcomeSeen, () => false);
   const reducedMotion = useSyncExternalStore(subscribeToReducedMotion, getReducedMotion, () => false);
-  const skipWelcome = welcomeSeen || reducedMotion;
   const [stage, setStage] = useState<"blooming" | "leaving" | "hidden">("blooming");
   const [pageRevealed, setPageRevealed] = useState(false);
   const started = useRef(false);
@@ -38,41 +22,33 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
     if (started.current) return;
     started.current = true;
     if (revealTimer.current !== undefined) window.clearTimeout(revealTimer.current);
-    try {
-      window.sessionStorage.setItem("nxv-lotus-welcome-seen", "1");
-    } catch {
-      // Session storage is optional; the welcome can still be dismissed.
-    }
     setPageRevealed(true);
     setStage("leaving");
-    hideTimer.current = window.setTimeout(() => setStage("hidden"), 850);
+    hideTimer.current = window.setTimeout(() => setStage("hidden"), 950);
   }, []);
 
   useEffect(() => {
-    if (skipWelcome) return;
-    try {
-      window.sessionStorage.setItem("nxv-lotus-welcome-seen", "1");
-    } catch {
-      // Session storage is optional; the timed welcome still works.
-    }
-    revealTimer.current = window.setTimeout(reveal, 3200);
+    if (reducedMotion) return;
+    revealTimer.current = window.setTimeout(reveal, 6200);
     return () => {
       if (revealTimer.current !== undefined) window.clearTimeout(revealTimer.current);
       if (hideTimer.current !== undefined) window.clearTimeout(hideTimer.current);
     };
-  }, [reveal, skipWelcome]);
+  }, [reveal, reducedMotion]);
 
   return (
     <>
-      <div className={`intro-content${pageRevealed || skipWelcome ? " is-revealed" : ""}`} aria-hidden={!pageRevealed && !skipWelcome} inert={!pageRevealed && !skipWelcome}>
+      <div className={`intro-content${pageRevealed || reducedMotion ? " is-revealed" : ""}`} aria-hidden={!pageRevealed && !reducedMotion} inert={!pageRevealed && !reducedMotion}>
         {children}
       </div>
-      {!skipWelcome && stage !== "hidden" && (
+      {!reducedMotion && stage !== "hidden" && (
         <section className={`lotus-splash${stage === "leaving" ? " is-leaving" : ""}`} role="dialog" aria-modal="true" aria-labelledby="lotus-welcome-title">
+          <Image className="lotus-splash-image" src="/brand/lotus-bloom.gif" alt="" fill unoptimized priority sizes="100vw" />
+          <div className="lotus-splash-shade" aria-hidden="true" />
           <div className="lotus-splash-aurora" aria-hidden="true" />
           <div className="lotus-splash-brand" aria-label="NxGenVarsity and Prerana">
             <Image src="/brand/nxgenvarsity-logo.png" alt="NxGenVarsity" width={176} height={61} priority />
-            <span className="lotus-splash-cross" aria-hidden="true">×</span>
+            <span className="lotus-splash-cross" aria-hidden="true">&times;</span>
             <span className="lotus-splash-prerana">
               <svg viewBox="0 0 40 35" aria-hidden="true">
                 <path d="M20 27C11 22 9 14 14 7c4 3 6 7 6 12 0-7 3-12 8-15 4 7 1 16-8 23Z" />
@@ -83,22 +59,15 @@ export default function LotusWelcome({ children }: { children: ReactNode }) {
           </div>
           <div className="lotus-splash-center">
             <p className="lotus-splash-kicker">A NEW BEGINNING IS UNFOLDING</p>
-            <div className="lotus-bloom-stage" aria-hidden="true">
-              <span className="lotus-bloom-halo" />
-              <span className="lotus-water-ring lotus-water-ring-one" />
-              <span className="lotus-water-ring lotus-water-ring-two" />
-              <Image className="lotus-bloom-gif" src="/brand/lotus-bloom.gif" alt="" width={433} height={660} unoptimized priority />
-              <span className="lotus-bloom-spark lotus-spark-one" />
-              <span className="lotus-bloom-spark lotus-spark-two" />
-              <span className="lotus-bloom-spark lotus-spark-three" />
-            </div>
             <div className="lotus-splash-copy">
-              <h1 id="lotus-welcome-title">Welcome back, <em>User</em></h1>
-              <p>Your next chapter is ready to bloom.</p>
+              <h1 id="lotus-welcome-title">A new chapter<br />is <em>unfolding.</em></h1>
+              <p>Let curiosity take root. See where you grow.</p>
             </div>
           </div>
-          <button className="lotus-splash-skip" type="button" onClick={reveal}>Enter your learning space <span aria-hidden="true">→</span></button>
-          <span className="lotus-splash-footnote">LEARN · PRACTICE · GROW</span>
+          <div className="lotus-splash-actions">
+            <button className="lotus-splash-skip" type="button" autoFocus onClick={reveal}>Enter your learning space <span aria-hidden="true">&rarr;</span></button>
+            <span className="lotus-splash-footnote">LEARN &middot; PRACTICE &middot; GROW</span>
+          </div>
         </section>
       )}
     </>

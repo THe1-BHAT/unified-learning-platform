@@ -3,6 +3,10 @@
   const welcome = document.getElementById('lotus-welcome');
   const enter = document.getElementById('lotus-welcome-enter');
   if (!welcome || !enter) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    welcome.remove();
+    return;
+  }
   let dismissed = false;
   let timer;
   const dismiss = () => {
@@ -12,7 +16,7 @@
     welcome.classList.add('is-leaving');
     window.setTimeout(() => welcome.remove(), 900);
   };
-  timer = window.setTimeout(dismiss, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1400 : 4200);
+  timer = window.setTimeout(dismiss, 6200);
   enter.addEventListener('click', dismiss);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') dismiss();
