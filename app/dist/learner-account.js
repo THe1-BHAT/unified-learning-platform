@@ -5,6 +5,8 @@
   const welcomeKey = (userId) => `nxv-welcome-seen:${userId}`;
   let latest = null;
   let requestPending = false;
+  let progressSaveTimer;
+  let youtubeApiPromise;
 
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -170,6 +172,7 @@
       });
       if (!response.ok) return;
       const result = await response.json();
+      if (latest && typeof result.balance === "number") latest.balance = result.balance;
       if (latest && typeof result.watch_seconds === "number") {
         latest.watch_seconds = result.watch_seconds;
         latest.tests_taken = result.tests_taken;
@@ -191,6 +194,9 @@
       }
       latest = await response.json();
       renderOverview();
+      window.dispatchEvent(new CustomEvent("nxv-progress-restored", {
+        detail: { progress: latest.studio_progress, completions: latest.studio_completions || [] },
+      }));
       if (!latest.welcome_seen) {
         let seenLocally = false;
         try { seenLocally = localStorage.getItem(welcomeKey(latest.user_id)) === "1"; } catch {}
@@ -207,6 +213,94 @@
       requestPending = false;
     }
   }
+
+  function showActivityToast(message) {
+    const toast = document.querySelector("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.clearTimeout(showActivityToast.timer);
+    showActivityToast.timer = window.setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  window.nxvRecordCompletion = async (activityType, activityKey) => {
+    try {
+      const response = await fetch(api, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completion: { activity_type: activityType, activity_key: activityKey } }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not save this completion.");
+      if (latest && typeof result.balance === "number") {
+        latest.balance = result.balance;
+        renderOverview();
+      }
+      window.dispatchEvent(new CustomEvent("nxv-activity-completed", { detail: result }));
+      showActivityToast(result.coins_awarded > 0
+        ? `Completed! You earned ${result.coins_awarded} coins.`
+        : "This activity is already completed; your progress is saved.");
+      return result;
+    } catch (error) {
+      showActivityToast(error instanceof Error ? error.message : "Could not save this completion. Try again.");
+      return null;
+    }
+  };
+
+  window.addEventListener("nxv-progress-changed", (event) => {
+    window.clearTimeout(progressSaveTimer);
+    const progress = event.detail;
+    progressSaveTimer = window.setTimeout(() => {
+      void postActivity({ studio_progress: progress });
+    }, 700);
+  });
+
+  function ensureYouTubeApi() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (youtubeApiPromise) return youtubeApiPromise;
+    youtubeApiPromise = new Promise((resolve, reject) => {
+      const previousReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof previousReady === "function") previousReady();
+        if (window.YT?.Player) resolve(window.YT);
+        else reject(new Error("YouTube player API did not initialize."));
+      };
+      if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+        const script = document.createElement("script");
+        script.src = "https://www.youtube.com/iframe_api";
+        script.onerror = () => reject(new Error("Could not load YouTube player controls."));
+        document.head.append(script);
+      }
+    });
+    return youtubeApiPromise;
+  }
+
+  function trackVideoCompletion() {
+    const iframe = document.querySelector("#modal[open] iframe.video-frame[data-video-id]");
+    if (!iframe || iframe.dataset.completionTracking) return;
+    iframe.dataset.completionTracking = "loading";
+    void ensureYouTubeApi().then((YT) => {
+      if (!iframe.isConnected) return;
+      iframe.dataset.completionTracking = "ready";
+      new YT.Player(iframe, {
+        events: {
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.ENDED) {
+              void window.nxvRecordCompletion("video", iframe.dataset.videoId);
+            }
+          },
+        },
+      });
+    }).catch(() => {
+      delete iframe.dataset.completionTracking;
+    });
+  }
+
+  new MutationObserver(trackVideoCompletion).observe(document.querySelector("#modal-content"), {
+    childList: true,
+    subtree: true,
+  });
 
   async function setLeaderboardPreference(toggle) {
     const previousLabel = toggle.textContent.trim();

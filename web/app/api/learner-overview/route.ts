@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     ? Math.min(Math.max(requestedOffset, 0), 10000)
     : 0;
 
-  const [walletResult, profileResult, statsResult, leaderboardResult] = await Promise.all([
+  const [walletResult, profileResult, statsResult, leaderboardResult, progressResult, completionsResult] = await Promise.all([
     supabase.from("coin_wallets").select("balance").eq("user_id", user.id).maybeSingle(),
     supabase.from("profiles").select("full_name, show_on_leaderboard").eq("id", user.id).maybeSingle(),
     supabase.from("learner_activity_stats").select("watch_seconds, tests_taken, welcome_seen_at").eq("user_id", user.id).maybeSingle(),
@@ -29,6 +29,8 @@ export async function GET(request: NextRequest) {
       p_limit: showAll ? 100 : 3,
       p_offset: leaderboardOffset,
     }),
+    supabase.from("learner_studio_progress").select("progress").eq("user_id", user.id).maybeSingle(),
+    supabase.from("learner_studio_completions").select("activity_type, activity_key").eq("user_id", user.id),
   ]);
 
   return NextResponse.json({
@@ -40,6 +42,8 @@ export async function GET(request: NextRequest) {
     welcome_seen: Boolean(statsResult.data?.welcome_seen_at),
     show_on_leaderboard: Boolean(profileResult.data?.show_on_leaderboard),
     leaderboard: leaderboardResult.data ?? [],
+    studio_progress: progressResult.data?.progress ?? null,
+    studio_completions: completionsResult.data ?? [],
   });
 }
 
@@ -62,6 +66,42 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ show_on_leaderboard: updatedProfile.show_on_leaderboard });
+  }
+
+  const completion = body.completion as { activity_type?: unknown; activity_key?: unknown } | undefined;
+  if (completion) {
+    const activityType = completion.activity_type;
+    const activityKey = completion.activity_key;
+    if ((activityType !== "video" && activityType !== "quiz")
+      || typeof activityKey !== "string"
+      || !/^[a-zA-Z0-9:_-]{1,120}$/.test(activityKey)) {
+      return NextResponse.json({ error: "Invalid learning activity completion." }, { status: 400 });
+    }
+    const { data, error } = await supabase.rpc("record_studio_completion", {
+      p_activity_type: activityType,
+      p_activity_key: activityKey,
+    });
+    if (error) return unavailable();
+    const result = Array.isArray(data) ? data[0] : data;
+    return NextResponse.json({
+      activity_type: activityType,
+      activity_key: activityKey,
+      completed: Boolean(result?.completed),
+      coins_awarded: Number(result?.coins_awarded ?? 0),
+      balance: Number(result?.coin_balance ?? 0),
+    });
+  }
+
+  if (body.studio_progress && typeof body.studio_progress === "object" && !Array.isArray(body.studio_progress)) {
+    const serialized = JSON.stringify(body.studio_progress);
+    if (new TextEncoder().encode(serialized).length > 262144) {
+      return NextResponse.json({ error: "Learning progress is too large to save." }, { status: 413 });
+    }
+    const { error } = await supabase.rpc("save_learner_studio_progress", {
+      p_progress: body.studio_progress,
+    });
+    if (error) return unavailable();
+    return NextResponse.json({ saved: true });
   }
 
   const activityKey = typeof body.activity_key === "string" ? body.activity_key : null;

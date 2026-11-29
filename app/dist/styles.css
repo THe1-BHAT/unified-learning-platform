@@ -1930,3 +1930,4 @@ body::before {
 .lotus-welcome.is-leaving .lotus-cinematic-flower{transform:scale(1.18);opacity:0}
 @media(max-width:560px){.lotus-welcome-center{bottom:clamp(158px,22vh,190px)}.lotus-welcome-actions{padding:26px 18px 18px}.lotus-welcome-enter{width:min(100%,330px)}}
 .lotus-welcome-image{display:none}.lotus-welcome-footnote{position:relative;left:auto;right:auto;bottom:auto}
+.video-completion-status{margin:10px 0 16px;padding:10px 13px;border:1px solid rgba(76,145,118,.2);border-radius:12px;background:rgba(220,241,229,.62);color:#285d4d;font-size:13px;font-weight:700}

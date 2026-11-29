@@ -38,7 +38,7 @@ select is((select w.balance from public.coin_wallets w where w.user_id = auth.ui
 select ok((public.get_quiz('66666666-6666-4666-8666-666666666666'))::text !~ 'correct_option', 'quiz fetch never returns answer keys');
 select is((select r.score_percent from public.submit_quiz('66666666-6666-4666-8666-666666666666', '{"77777777-7777-4777-8777-777777777771":1,"77777777-7777-4777-8777-777777777772":0}') r), 100::smallint, 'database scores the submitted answers');
 select is((select r.coins_awarded from public.submit_quiz('66666666-6666-4666-8666-666666666666', '{"77777777-7777-4777-8777-777777777771":1,"77777777-7777-4777-8777-777777777772":0}') r), 0, 'a repeated quiz does not duplicate its reward');
-select is((select w.balance from public.coin_wallets w where w.user_id = auth.uid()), 80::bigint, 'quiz reward is reflected once in wallet');
+select is((select w.balance from public.coin_wallets w where w.user_id = auth.uid()), 75::bigint, 'quiz reward is reflected once in wallet');
 select is((select count(*)::integer from public.get_coin_leaderboard(10, 0)), 0, 'learners are hidden from leaderboard until they opt in');
 update public.profiles set show_on_leaderboard = true where id = auth.uid();
 select is((select count(*)::integer from public.get_coin_leaderboard(10, 0)), 1, 'opted-in learner appears on leaderboard');

@@ -70,6 +70,7 @@ export async function GET(
       const initial = Array.from(displayName)[0]?.toLocaleUpperCase() || "L";
       const safeName = escapeHtml(displayName);
       const safeInitial = escapeHtml(initial);
+      const safeUserId = escapeHtml(user.id);
 
       const topRightActions = `
         <template id="nxv-account-menu-template">
@@ -207,10 +208,13 @@ export async function GET(
         </style>`,
       ).replace(
         "</head>",
-        `<script defer src="/studio/learner-account.js?v=2"></script></head>`,
+        `<script defer src="/studio/learner-account.js?v=3"></script></head>`,
       ).replace(
         "</body>",
         `${topRightActions}${courseGateScript}</body>`,
+      ).replace(
+        "<body>",
+        `<body data-learner-id="${safeUserId}">`,
       );
     }
     return new NextResponse(body, {
