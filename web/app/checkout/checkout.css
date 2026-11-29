@@ -445,3 +445,60 @@
     transform: scale(1) translateY(0);
   }
 }
+
+@media (max-width: 800px) {
+  .checkout-summary-body {
+    margin-top: 20px;
+  }
+  .checkout-summary-body h1 {
+    font-size: clamp(28px, 7vw, 40px);
+  }
+  .checkout-course-list,
+  .checkout-total-card,
+  .checkout-studio-cta,
+  .checkout-unlocked-actions {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .checkout-course-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 15px;
+  }
+  .checkout-total-card {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .checkout-total-card strong {
+    font-size: 22px;
+  }
+  .coupon-input-row {
+    flex-direction: column;
+  }
+  .coupon-apply-btn {
+    width: 100%;
+  }
+  .checkout-card-row {
+    grid-template-columns: 1fr;
+  }
+  .upi-qr-preview {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .subscribed-modal {
+    padding: 26px 18px;
+    border-radius: 22px;
+  }
+  .subscribed-modal h2,
+  .paid-status-panel h2 {
+    font-size: 23px;
+  }
+  .checkout-card .primary-submit {
+    font-size: 14px;
+    padding-inline: 14px;
+  }
+}

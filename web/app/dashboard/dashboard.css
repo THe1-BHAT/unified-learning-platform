@@ -181,3 +181,33 @@
   border-color: #377e78;
   transform: translateY(-1px);
 }
+
+@media (max-width: 600px) {
+  .dashboard-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+  .dashboard-section-card {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+  .dashboard-section-card .leaderboard-heading-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dashboard-section-card .leaderboard-optin {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .dashboard-section-card .leaderboard-optin button {
+    width: 100%;
+  }
+  .dashboard-wallet-card {
+    padding: 15px 14px;
+    gap: 12px;
+  }
+  .dashboard-primary-cta {
+    font-size: 14px;
+  }
+}

@@ -181,7 +181,7 @@ export async function GET(
           .nxv-account-menu{position:relative;z-index:10000;font-family:Manrope,Arial,sans-serif}
           .nxv-avatar-trigger{width:42px;height:42px;display:grid;place-items:center;padding:0;border:2px solid #ffffff;border-radius:50%;background:linear-gradient(145deg,#1d6b5e,#155248);color:#ffffff;font:700 15px Manrope,Arial,sans-serif;box-shadow:0 4px 14px rgba(21,82,72,.22);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
           .nxv-account-menu:hover .nxv-avatar-trigger,.nxv-account-menu:focus-within .nxv-avatar-trigger{transform:scale(1.03);box-shadow:0 6px 18px rgba(21,82,72,.28)}
-          .nxv-account-dropdown{position:absolute;top:calc(100% + 8px);right:0;width:236px;padding:12px;border:1px solid rgba(255,255,255,.85);border-radius:20px;background:rgba(246,250,248,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(18,45,42,.16),inset 0 1px 0 rgba(255,255,255,.9);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .18s ease,visibility .18s}
+          .nxv-account-dropdown{position:absolute;top:calc(100% + 8px);right:0;width:min(236px,calc(100vw - 24px));padding:12px;border:1px solid rgba(255,255,255,.85);border-radius:20px;background:rgba(246,250,248,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(18,45,42,.16),inset 0 1px 0 rgba(255,255,255,.9);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .18s ease,visibility .18s}
           .nxv-account-menu:hover .nxv-account-dropdown,.nxv-account-menu:focus-within .nxv-account-dropdown{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
           .nxv-account-dropdown::before{content:"";position:absolute;top:-12px;left:0;right:0;height:12px}
           .nxv-dropdown-profile{display:flex;align-items:center;gap:11px;padding:4px 4px 11px;text-decoration:none;color:#173d48}
@@ -203,6 +203,7 @@ export async function GET(
           .nxv-paywall-actions{display:flex;flex-direction:column;gap:10px}
           .nxv-paywall-btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:999px;background:#377e78;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
           .nxv-paywall-close{border:0;background:transparent;color:#526870;font:600 13px Manrope,Arial,sans-serif;cursor:pointer;padding:6px}
+          @media(max-width:600px){.nxv-avatar-trigger{width:38px;height:38px;font-size:14px}.nxv-paywall-card{padding:24px 18px;border-radius:18px}.nxv-paywall-card h2{font-size:20px}}
         </style>`,
       ).replace(
         "</head>",
