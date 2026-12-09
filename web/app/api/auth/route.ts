@@ -15,6 +15,9 @@ export async function POST(request: NextRequest) {
 
   try {
     if (action === "signup") {
+      if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+        return NextResponse.json({ error: "Email verification is not configured. Set RESEND_API_KEY and EMAIL_FROM before creating accounts." }, { status: 503 });
+      }
       const password = typeof body.password === "string" ? body.password : "";
       const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
       if (!email || password.length < 8 || fullName.length < 2) return NextResponse.json({ error: "Enter your name, a valid email, and a password with at least 8 characters." }, { status: 400 });
