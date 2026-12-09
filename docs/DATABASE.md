@@ -2,7 +2,7 @@
 
 Supabase hosts PostgreSQL. `prisma/schema.prisma` defines the application schema, and `npm run db:push` applies it and seeds the two published courses plus the default Learning Studio directory row. Prisma Studio is available with `npm run prisma:studio`.
 
-Supabase Auth owns credentials, sessions, email verification, and password recovery. `supabase/auth_profile_trigger.sql` synchronizes Auth users into `profiles` and grants the signup coin reward; run it once in the Supabase SQL Editor after applying the Prisma schema.
+Supabase Auth owns credentials, sessions, email verification, and password recovery. Run `supabase/setup.sql` once in Supabase SQL Editor on a new project. It creates the Prisma schema, seeds the initial catalog, and installs the Auth profile trigger that grants the signup coin reward. For later schema changes, use `npm run db:push` with the configured database connection.
 
 ## Stored data
 
