@@ -57,3 +57,28 @@ export async function addPlatformLink(formData: FormData) {
   revalidatePath("/admin/platforms");
   redirect("/admin/platforms?added=1");
 }
+
+export async function removePlatformLink(formData: FormData) {
+  const user = await currentUser();
+  if (!user) redirect("/login?next=%2Fadmin%2Fplatforms");
+  if (user.role !== "admin") redirect("/platforms");
+
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id || id === "learning-studio") redirect("/admin/platforms?error=delete");
+
+  let removed = false;
+  try {
+    const result = await prisma.platformRegistry.updateMany({
+      where: { id, active: true },
+      data: { active: false, updatedAt: new Date() },
+    });
+    removed = result.count > 0;
+  } catch {
+    removed = false;
+  }
+  if (!removed) redirect("/admin/platforms?error=delete");
+
+  revalidatePath("/platforms");
+  revalidatePath("/admin/platforms");
+  redirect("/admin/platforms?removed=1");
+}
