@@ -330,6 +330,9 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
 function friendlyAuthError(message: string, fallback?: string) {
   const value = message.toLowerCase();
+  if (value.includes("email verification is not configured") || value.includes("resend_api_key")) {
+    return "Email delivery is not configured on the server. Set RESEND_API_KEY and EMAIL_FROM, then try again.";
+  }
   if (value.includes("invalid login credentials")) return "That email and password combination didn’t match. Try again or reset your password.";
   if (value.includes("email not confirmed")) return "Please confirm your email using the link we sent before signing in.";
   if (value.includes("already registered") || value.includes("already been registered")) return "An account may already use this email. Try logging in instead.";
