@@ -11,7 +11,7 @@ The Next.js app in `web/` uses Supabase Postgres through Prisma and Supabase Aut
 5. Run `supabase/auth_profile_trigger.sql` once in the Supabase SQL Editor. This creates the app profile, wallet, and signup reward for each new Supabase Auth user.
 6. Set Render's build command to `npm install && npx prisma generate && npm run build`, and its start command to `npm run start`.
 
-Configure Supabase Auth's email templates and SMTP settings in the Supabase dashboard. The default email service may have sending limits; use custom SMTP in Supabase when needed. Existing accounts from the previous custom auth system need to sign up again because their password hashes cannot be imported into Supabase Auth. To add platform choices, set `NEXT_PUBLIC_PLATFORM_REGISTRY` to a JSON array of `{ "id", "name", "description", "href" }` entries. Paths must be same-origin routes served by this app. The database `platform_registry` table is the runtime source once populated.
+Configure Supabase Auth's email templates and SMTP settings in the Supabase dashboard. The default email service may have sending limits; use custom SMTP in Supabase when needed. Existing users from the previous custom auth system must create a Supabase Auth account with the same email and verify it; their learner profile and progress are linked after verification, but their old password cannot be imported. To add platform choices, set `NEXT_PUBLIC_PLATFORM_REGISTRY` to a JSON array of `{ "id", "name", "description", "href" }` entries. Paths must be same-origin routes served by this app. The database `platform_registry` table is the runtime source once populated.
 
 ## Repository layout
 

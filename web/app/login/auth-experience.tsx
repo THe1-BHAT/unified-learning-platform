@@ -38,6 +38,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -300,6 +301,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
             {mode === "login" && !forgotPassword && (
               <div className="form-options">
+                <label className="check-label"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} /><span className="custom-check" /> Remember me</label>
                 <button type="button" className="text-action" onClick={() => { setForgotPassword(true); setFeedback(null); }}>Forgot password?</button>
               </div>
             )}
