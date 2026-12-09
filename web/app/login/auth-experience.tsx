@@ -348,6 +348,24 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
 function friendlyAuthError(message: string, fallback?: string) {
   const value = message.toLowerCase();
+  if (value.includes("email_address_not_authorized") || value.includes("email address not authorized")) {
+    return "Supabase's default email sender only sends to project team members. Configure custom SMTP in Supabase Authentication settings to send verification emails to this address.";
+  }
+  if (value.includes("over_email_send_rate_limit") || value.includes("email rate limit exceeded")) {
+    return "Supabase has temporarily limited verification emails. Wait before retrying, or configure custom SMTP in Supabase Authentication settings.";
+  }
+  if (value.includes("database error saving new user") || value.includes("database error creating new user")) {
+    return "Supabase could not create the learner profile. Check Supabase Auth logs for an error in the profile trigger.";
+  }
+  if (value.includes("redirect") && (value.includes("not allowed") || value.includes("allow list"))) {
+    return "Add this app's /auth/callback URL to Supabase Authentication's allowed redirect URLs, then try again.";
+  }
+  if (value.includes("signup is disabled") || value.includes("signups not allowed")) {
+    return "Email signups are disabled in Supabase. Enable email signups in Authentication settings.";
+  }
+  if (value.includes("weak_password") || value.includes("password should be at least")) {
+    return "Choose a stronger password that meets the minimum length and security rules set in Supabase.";
+  }
   if (value.includes("next_public_supabase_url") || value.includes("next_public_supabase_anon_key")) return "Supabase authentication is not configured on the server yet.";
   if (value.includes("combination") && value.includes("match")) return "That email and password combination did not match. Try again or reset your password.";
   if (value.includes("confirm your email")) return "Please confirm your email using the link we sent before signing in.";
