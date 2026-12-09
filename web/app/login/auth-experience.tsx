@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import CursorFlow from "../cursor-flow";
 import LearningIllustration from "./learning-illustration";
@@ -34,7 +33,6 @@ function safeNextPath(value: string | null) {
 }
 
 export default function AuthExperience({ platforms }: { platforms: Platform[] }) {
-  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -139,8 +137,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace(`/auth/continue?next=${encodeURIComponent(nextPath)}`);
-        router.refresh();
+        window.location.assign(`/auth/continue?next=${encodeURIComponent(nextPath)}`);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Please try again in a moment.";
