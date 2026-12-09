@@ -1,7 +1,8 @@
 import "dotenv/config";
 import pg from "pg";
 
-const connectionString = process.env.DATABASE_URL ?? "postgresql://nxgenvarsity:nxgenvarsity-local@127.0.0.1:5432/nxgenvarsity?schema=public";
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) throw new Error("DATABASE_URL is required. Set it to your Supabase Postgres connection string.");
 const client = new pg.Client({ connectionString });
 
 try {

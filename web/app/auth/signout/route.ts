@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { clearSession } from "../../../lib/auth";
+import { createClient } from "../../../lib/supabase/server";
 
 function getPublicOrigin(request: NextRequest): string {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -18,7 +18,8 @@ function getPublicOrigin(request: NextRequest): string {
 }
 
 async function handleSignOut(request: NextRequest) {
-  await clearSession();
+  const supabase = await createClient();
+  await supabase.auth.signOut();
 
   const homeUrl = new URL("/", getPublicOrigin(request));
   const response = NextResponse.redirect(homeUrl, { status: 303 });

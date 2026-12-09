@@ -51,7 +51,7 @@ export async function getPlatforms(): Promise<Platform[]> {
     const data = await prisma.platformRegistry.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true, description: true, href: true } });
     const databasePlatforms = data.map(normalizePlatform).filter((item): item is Platform => item !== null);
     if (databasePlatforms.length) return databasePlatforms;
-  } catch { /* Docker may not be running during a static preview. */ }
+  } catch { /* The database may be unavailable during a static preview. */ }
   return environmentPlatforms.length ? environmentPlatforms : defaultPlatforms;
 }
 

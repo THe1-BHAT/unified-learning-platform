@@ -1,23 +1,22 @@
 # NxGenVarsity platform
 
-The Next.js app in `web/` uses a Dockerized PostgreSQL database through Prisma. Email/password accounts, email verification, password recovery, the learner dashboard, progress tracking, coin rewards, and the platform directory are managed by this app. Verification and recovery messages are sent through Resend.
+The Next.js app in `web/` uses Supabase Postgres through Prisma and Supabase Auth for email/password sign-in, email verification, and password recovery. Supabase Auth sends account emails; the app does not require Resend.
 
-## Local setup
+## Supabase and Render setup
 
-1. Copy `.env.example` to `.env`. Set a private `AUTH_SECRET` of at least 32 characters. Set `RESEND_API_KEY` and a verified `EMAIL_FROM` to deliver verification and password reset messages.
-2. Start Docker Desktop, then run `npm run db:local:start`.
-3. Run `npm run db:push` to create/update tables in the local database.
-4. Run `npm run dev` and open [http://localhost:3000/login](http://localhost:3000/login).
+1. Create a Supabase project. Add its Postgres connection strings to the Render web service as `DATABASE_URL` (session pooler) and `DIRECT_URL` (direct connection).
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from **Supabase > Project Settings > API** to Render. These public values are needed at build time too.
+3. Add `NEXT_PUBLIC_SITE_URL` with the deployed Render URL. In **Supabase > Authentication > URL Configuration**, set the Site URL to that URL and add `<render-url>/auth/callback` to the allowed redirect URLs.
+4. Apply the Prisma schema and seed course records against Supabase using `npx prisma db push` and `node scripts/seed.mjs`.
+5. Run `supabase/auth_profile_trigger.sql` once in the Supabase SQL Editor. This creates the app profile, wallet, and signup reward for each new Supabase Auth user.
+6. Set Render's build command to `npm install && npx prisma generate && npm run build`, and its start command to `npm run start`.
 
-`npm run db:local:stop` stops Postgres and keeps its volume. `npm run db:reset` deletes that volume and recreates an empty database.
-
-Email verification is required before sign-in. If email delivery is not configured, registration returns an actionable setup error. To add platform choices, set `NEXT_PUBLIC_PLATFORM_REGISTRY` to a JSON array of `{ "id", "name", "description", "href" }` entries. Paths must be same-origin routes served by this app. The database `platform_registry` table is the runtime source once populated.
-
-Keep `.env` private; it is ignored by Git. Password hashes use Node's scrypt and account tokens are single use and expire.
+Configure Supabase Auth's email templates and SMTP settings in the Supabase dashboard. The default email service may have sending limits; use custom SMTP in Supabase when needed. Existing accounts from the previous custom auth system need to sign up again because their password hashes cannot be imported into Supabase Auth. To add platform choices, set `NEXT_PUBLIC_PLATFORM_REGISTRY` to a JSON array of `{ "id", "name", "description", "href" }` entries. Paths must be same-origin routes served by this app. The database `platform_registry` table is the runtime source once populated.
 
 ## Repository layout
 
-- `web/` - Next.js application, authentication, APIs, and learner dashboard
+- `web/` - Next.js application, Supabase Auth integration, APIs, and learner dashboard
 - `prisma/` - PostgreSQL schema used by Prisma
+- `supabase/` - SQL setup for syncing Auth users with learner profiles
 - `app/dist/` - browser-ready learning studio content
 - `source/` - Data Engineering and MLOps course source material

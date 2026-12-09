@@ -1,6 +1,6 @@
 # NxGenVarsity learning platform docs
 
-The current application is a Next.js host backed by Docker PostgreSQL and Prisma. Use the repository [README](../README.md) for local setup.
+The current application is a Next.js host backed by Supabase PostgreSQL, Prisma, and Supabase Auth. Use the repository [README](../README.md) for Supabase and Render setup.
 
 - [Requirements](REQUIREMENTS.md) describes product scope.
 - [Architecture](ARCHITECTURE.md) documents the runtime and security boundaries.

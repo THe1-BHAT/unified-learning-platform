@@ -6,6 +6,7 @@ import Image from "next/image";
 import CursorFlow from "../cursor-flow";
 import LearningIllustration from "./learning-illustration";
 import type { Platform } from "../../lib/platforms";
+import { createClient } from "../../lib/supabase/client";
 import "./login.css";
 
 type AuthMode = "login" | "signup";
@@ -19,7 +20,7 @@ const providers: { id: OAuthProvider; label: string; mark: ReactNode }[] = [
   { id: "linkedin_oidc", label: "LinkedIn", mark: <LinkedInMark /> },
 ];
 
-const configured = true;
+const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 const configuredProviders = new Set<OAuthProvider>();
 
 function safeNextPath(value: string | null) {
@@ -37,7 +38,6 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -59,7 +59,6 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
       } else if (query.get("confirmed") === "1") {
         setFeedback({ kind: "success", text: "Your email is confirmed. You can sign in now." });
       }
-      setRememberMe(document.cookie.split("; ").some((cookie) => cookie.trim() === "nxv-remember=1"));
     }, 0);
     return () => window.clearTimeout(timeout);
   }, [platforms]);
@@ -75,7 +74,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
     event.preventDefault();
     setFeedback(null);
     if (!configured) {
-      setFeedback({ kind: "error", text: "Authentication is unavailable. Start Docker Postgres and configure the app environment." });
+      setFeedback({ kind: "error", text: "Authentication is unavailable. Configure the Supabase URL and anon key." });
       return;
     }
 
@@ -87,9 +86,11 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
     if (forgotPassword) {
       setLoading(true);
       try {
-        const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "forgot", email }) });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error);
+        const supabase = createClient();
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
+        });
+        if (error) throw error;
         setFeedback({ kind: "success", text: "If an account exists for that address, a password reset link is on its way." });
       } catch {
         setFeedback({ kind: "error", text: "We couldn’t send the reset link. Check the email address and try again." });
@@ -121,13 +122,25 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
     setLoading(true);
     try {
-      const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: mode === "signup" ? "signup" : "login", email, password, fullName, rememberMe }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Please try again.");
+      const supabase = createClient();
       if (mode === "signup") {
-        setFeedback({ kind: "success", text: result.message });
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/login?confirmed=1")}`,
+          },
+        });
+        if (error) throw error;
+        setFeedback({ kind: "success", text: "Account created. Check your email to confirm your address, then sign in." });
         setMode("login");
-      } else { router.replace(nextPath); router.refresh(); }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        router.replace(nextPath);
+        router.refresh();
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Please try again in a moment.";
       setFeedback({ kind: "error", text: friendlyAuthError(message) });
@@ -138,7 +151,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
   async function signInWith(provider: OAuthProvider) {
     if (!configured) {
-      setFeedback({ kind: "error", text: "Social sign-in is not configured. Use email and password." });
+      setFeedback({ kind: "error", text: "Authentication is unavailable. Configure Supabase first." });
       return;
     }
     if (!configuredProviders.has(provider)) {
@@ -172,10 +185,14 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
     }
     setLoading(true);
     try {
-      const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "resend-verification", email }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
-      setFeedback({ kind: "success", text: result.message });
+      const supabase = createClient();
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/login?confirmed=1")}` },
+      });
+      if (error) throw error;
+      setFeedback({ kind: "success", text: "If the account needs verification, a new link is on its way." });
     } catch {
       setFeedback({ kind: "error", text: "We couldn’t send a verification link. Check email delivery settings and try again." });
     } finally { setLoading(false); }
@@ -248,7 +265,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
             </div>
           )}
 
-          {!configured && <div className="setup-note" role="status"><span className="setup-note-dot" /> Start Docker Postgres and configure account email to enable sign-in.</div>}
+          {!configured && <div className="setup-note" role="status"><span className="setup-note-dot" /> Configure Supabase to enable sign-in.</div>}
 
           <form className="auth-form" onSubmit={onSubmit} noValidate>
             {mode === "signup" && !forgotPassword && (
@@ -283,7 +300,6 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
             {mode === "login" && !forgotPassword && (
               <div className="form-options">
-                <label className="check-label"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} /><span className="custom-check" /> Remember me</label>
                 <button type="button" className="text-action" onClick={() => { setForgotPassword(true); setFeedback(null); }}>Forgot password?</button>
               </div>
             )}
@@ -330,9 +346,10 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
 
 function friendlyAuthError(message: string, fallback?: string) {
   const value = message.toLowerCase();
-  if (value.includes("email verification is not configured") || value.includes("resend_api_key")) {
-    return "Email delivery is not configured on the server. Set RESEND_API_KEY and EMAIL_FROM, then try again.";
-  }
+  if (value.includes("next_public_supabase_url") || value.includes("next_public_supabase_anon_key")) return "Supabase authentication is not configured on the server yet.";
+  if (value.includes("combination") && value.includes("match")) return "That email and password combination did not match. Try again or reset your password.";
+  if (value.includes("confirm your email")) return "Please confirm your email using the link we sent before signing in.";
+  if (value.includes("account may already use this email")) return "An account may already use this email. Try logging in instead.";
   if (value.includes("invalid login credentials")) return "That email and password combination didn’t match. Try again or reset your password.";
   if (value.includes("email not confirmed")) return "Please confirm your email using the link we sent before signing in.";
   if (value.includes("already registered") || value.includes("already been registered")) return "An account may already use this email. Try logging in instead.";

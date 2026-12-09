@@ -1,12 +1,10 @@
 # Paid access and coupon flow
 
-The checkout page is served at `/checkout`. It reads published course and enrollment data from Docker PostgreSQL through Prisma. Coupon input posts to `POST /api/redeem-coupon`; server code validates and atomically records coupon redemption and active enrollment. The browser never decides enrollment status.
+The checkout page is served at `/checkout`. It reads published course and enrollment data from Supabase PostgreSQL through Prisma. Coupon input posts to `POST /api/redeem-coupon`; server code validates and atomically records coupon redemption and active enrollment. The browser never decides enrollment status.
 
 The card and UPI forms are demos only. They must not activate paid access. Real payment support requires a payment provider and verified server-side webhook before an enrollment is activated.
 
-## Local setup
-
-Run `npm run db:local:start` and `npm run db:push`, then configure `AUTH_SECRET`, `DATABASE_URL`, `RESEND_API_KEY`, and `EMAIL_FROM` in `.env`. Add test coupons to the `coupons` table with Prisma Studio. Store only the uppercase trimmed SHA-256 digest of a coupon code in `code_hash`; never store plaintext coupon codes.
+Add test coupons to the `coupons` table with Prisma Studio. Store only the uppercase trimmed SHA-256 digest of a coupon code in `code_hash`; never store plaintext coupon codes.
 
 ## Coupon behavior
 
