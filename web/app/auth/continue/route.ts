@@ -3,20 +3,21 @@ import { currentUser } from "../../../lib/auth";
 
 export async function GET(request: NextRequest) {
   const user = await currentUser();
-  if (!user) return NextResponse.redirect(new URL("/login", request.url));
+  if (!user) return new NextResponse(null, { status: 303, headers: { location: "/login" } });
 
   const requestedPath = request.nextUrl.searchParams.get("next") || "/platforms";
-  let destination = new URL("/platforms", request.url);
+  let destination = new URL("/platforms", "https://app.invalid");
   try {
-    const candidate = new URL(requestedPath, request.url);
-    if (candidate.origin === request.nextUrl.origin) destination = candidate;
+    const candidate = new URL(requestedPath, "https://app.invalid");
+    if (candidate.origin === "https://app.invalid") destination = candidate;
   } catch {
     // Keep the safe default destination.
   }
 
   if (user.role === "admin" && destination.pathname === "/platforms") {
-    destination = new URL("/admin/platforms", request.url);
+    destination = new URL("/admin/platforms", "https://app.invalid");
   }
 
-  return NextResponse.redirect(destination);
+  const location = `${destination.pathname}${destination.search}${destination.hash}`;
+  return new NextResponse(null, { status: 303, headers: { location } });
 }
