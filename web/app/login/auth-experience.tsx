@@ -24,12 +24,12 @@ const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.N
 const configuredProviders = new Set<OAuthProvider>();
 
 function safeNextPath(value: string | null) {
-  if (!value) return "/studio/";
+  if (!value) return "/platforms";
   try {
     const candidate = new URL(value, window.location.origin);
-    return candidate.origin === window.location.origin ? `${candidate.pathname}${candidate.search}${candidate.hash}` : "/studio/";
+    return candidate.origin === window.location.origin ? `${candidate.pathname}${candidate.search}${candidate.hash}` : "/platforms";
   } catch {
-    return "/studio/";
+    return "/platforms";
   }
 }
 
@@ -42,7 +42,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
   const [loading, setLoading] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
-  const [nextPath, setNextPath] = useState("/studio/");
+  const [nextPath, setNextPath] = useState("/platforms");
   const [selectedPlatform, setSelectedPlatform] = useState(platforms[0]?.id ?? "learning-studio");
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
       const requestedPlatform = platforms.find((platform) => platform.id === query.get("platform"));
       const requestedNext = query.get("next");
       setSelectedPlatform(requestedPlatform?.id ?? platforms.find((platform) => platform.href === safeNextPath(requestedNext))?.id ?? platforms[0]?.id ?? "learning-studio");
-      setNextPath(requestedNext ? safeNextPath(requestedNext) : requestedPlatform?.href ?? platforms[0]?.href ?? "/studio/");
+      setNextPath(requestedNext ? safeNextPath(requestedNext) : requestedPlatform?.href ?? "/platforms");
       if (query.get("mode") === "signup") setMode("signup");
       if (query.get("auth") === "verify-error") {
         setFeedback({ kind: "error", text: "That verification link is invalid or expired. Request a new one below." });
