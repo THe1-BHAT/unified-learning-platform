@@ -139,7 +139,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace(nextPath);
+        router.replace(`/auth/continue?next=${encodeURIComponent(nextPath)}`);
         router.refresh();
       }
     } catch (error) {
