@@ -51,7 +51,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
       const requestedPlatform = platforms.find((platform) => platform.id === query.get("platform"));
       const requestedNext = query.get("next");
       setSelectedPlatform(requestedPlatform?.id ?? platforms.find((platform) => platform.href === safeNextPath(requestedNext))?.id ?? platforms[0]?.id ?? "learning-studio");
-      setNextPath(requestedNext ? safeNextPath(requestedNext) : requestedPlatform?.href ?? "/platforms");
+      setNextPath(requestedNext ? safeNextPath(requestedNext) : "/platforms");
       if (query.get("mode") === "signup") setMode("signup");
       if (query.get("auth") === "verify-error") {
         setFeedback({ kind: "error", text: "That verification link is invalid or expired. Request a new one below." });
@@ -68,7 +68,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
     const platform = platforms.find((item) => item.id === id);
     if (!platform) return;
     setSelectedPlatform(platform.id);
-    setNextPath(platform.href);
+    setNextPath("/platforms");
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {

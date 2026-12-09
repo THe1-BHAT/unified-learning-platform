@@ -24,6 +24,7 @@ export default async function DashboardPage() {
           <h1 className="dashboard-title">Welcome{user.fullName ? `, ${user.fullName}` : ""}.</h1>
           <p className="card-subtitle">You’re signed in as {user.email}. Your Cybersecurity and Data Engineering &amp; MLOps learning studio is ready.</p>
           <a className="platform-dashboard-link" href="/platforms">Choose another platform</a>
+          {user.role === "admin" && <a className="platform-dashboard-link" href="/admin/platforms">Manage platform links</a>}
           <a className="primary-submit" href="/studio/">Open the learning studio <span aria-hidden="true">→</span></a>
           <div className="wallet-summary">
             <span className="wallet-coin" aria-hidden="true">✦</span>

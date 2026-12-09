@@ -22,6 +22,6 @@ Browser ──► Next.js pages and API routes ──► Prisma ──► Supaba
 - Coupon redemptions lock and validate the coupon in a database transaction, record redemption and audit entries, and enforce a per-user attempt limit.
 - Do not expose `DATABASE_URL` or a Supabase service-role key to browser code. The Supabase anon/publishable key is intended for client use.
 
-Adding another platform requires deploying its route on the same origin and adding a row to `platform_registry` or an entry to `NEXT_PUBLIC_PLATFORM_REGISTRY`. A separate hostname needs an explicit SSO handoff because it cannot read this app's session cookie.
+Add a link from `/admin/platforms` or through `platform_registry` / `NEXT_PUBLIC_PLATFORM_REGISTRY`. Same-origin routes can use this app's authenticated session. External HTTPS websites open as destinations and need their own authentication; they cannot read this app's session cookie.
 
 Paid access remains enrollment based. Payment processing is not enabled; only verified server-side payment evidence may activate a paid enrollment.

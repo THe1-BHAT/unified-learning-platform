@@ -7,6 +7,7 @@ export type Platform = {
   name: string;
   description: string;
   href: string;
+  external: boolean;
 };
 
 const defaultPlatforms: Platform[] = [
@@ -15,23 +16,37 @@ const defaultPlatforms: Platform[] = [
     name: "Learning Studio",
     description: "Cybersecurity and Data Engineering & MLOps courses, labs, and resources.",
     href: "/studio/",
+    external: false,
   },
 ];
 
+export function normalizePlatformHref(value: string): { href: string; external: boolean } | null {
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) {
+    return { href: value, external: false };
+  }
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return { href: url.toString(), external: true };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Active database records are the runtime catalog. The environment variable
- * remains a bootstrap fallback. Keep hrefs as local paths so each platform
- * uses this app's first-party session and access controls.
+ * remains a bootstrap fallback. Destinations can be same-origin paths or
+ * HTTPS websites; external sites use their own authentication.
  */
 function normalizePlatform(item: unknown): Platform | null {
   if (!item || typeof item !== "object") return null;
   const candidate = item as Record<string, unknown>;
   if (typeof candidate.id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(candidate.id)
     || typeof candidate.name !== "string" || typeof candidate.description !== "string"
-    || typeof candidate.href !== "string" || !candidate.href.startsWith("/")
-    || candidate.href.startsWith("//") || candidate.href.includes("\\")
-    || candidate.href.includes("?") || candidate.href.includes("#")) return null;
-  return { id: candidate.id, name: candidate.name, description: candidate.description, href: candidate.href };
+    || typeof candidate.href !== "string") return null;
+  const destination = normalizePlatformHref(candidate.href);
+  if (!destination) return null;
+  return { id: candidate.id, name: candidate.name, description: candidate.description, ...destination };
 }
 
 export async function getPlatforms(): Promise<Platform[]> {

@@ -23,7 +23,7 @@ export async function currentUser() {
           ...(fullName ? { fullName } : {}),
           emailVerifiedAt,
         },
-        select: { id: true, email: true, fullName: true, emailVerifiedAt: true },
+        select: { id: true, email: true, fullName: true, emailVerifiedAt: true, role: true },
       });
     }
   }
@@ -54,6 +54,6 @@ export async function currentUser() {
       ...(fullName ? { fullName } : {}),
       ...(emailVerifiedAt ? { emailVerifiedAt } : {}),
     },
-    select: { id: true, email: true, fullName: true, emailVerifiedAt: true },
+    select: { id: true, email: true, fullName: true, emailVerifiedAt: true, role: true },
   });
 }

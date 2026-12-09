@@ -4,6 +4,8 @@ Supabase hosts PostgreSQL. `prisma/schema.prisma` defines the application schema
 
 Supabase Auth owns credentials, sessions, email verification, and password recovery. Run `supabase/setup.sql` once in Supabase SQL Editor on a new project. It creates the Prisma schema, seeds the initial catalog, and installs the Auth profile trigger that grants the signup coin reward. For later schema changes, use `npm run db:push` with the configured database connection.
 
+Admins can add platform links from `/admin/platforms`. Grant access by setting the verified profile's `role` to `admin` in Supabase. New entries are saved to `platform_registry` and show up immediately on `/platforms`.
+
 ## Stored data
 
 - `profiles` stores learner identity, role, and leaderboard preference. Supabase Auth is the source of credentials and email verification status.
@@ -12,7 +14,7 @@ Supabase Auth owns credentials, sessions, email verification, and password recov
 - `coupons` stores an uppercase-code SHA-256 hash; plaintext coupon codes are never stored. Redemption and attempt tables preserve usage and rate-limit records.
 - `coin_wallets` and `coin_transactions` record balances and idempotent rewards.
 - `learner_activity_stats`, `learner_studio_progress`, and `learner_studio_completions` store the learner dashboard state.
-- `platform_registry` stores active same-origin platform choices.
+- `platform_registry` stores active platform links, which can point to same-origin routes or HTTPS websites.
 - Order, payment attempt, webhook, and audit tables retain the payment-ready data model; payment processing is not enabled.
 
 ## Coupon redemption
