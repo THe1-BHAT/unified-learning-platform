@@ -7,23 +7,31 @@ security definer
 set search_path = ''
 as $$
 begin
-  -- Wait until ownership is verified before reconnecting an old profile that
-  -- already uses this email address.
-  if new.email_confirmed_at is null and exists (
+  -- Reattach a legacy profile with the same email only after ownership is verified.
+  if exists (
     select 1 from public.profiles where email = new.email and id <> new.id
   ) then
-    return new;
-  end if;
+    if new.email_confirmed_at is null then
+      return new;
+    end if;
 
-  insert into public.profiles (id, email, full_name, email_verified_at, updated_at)
-  values (new.id, new.email, new.raw_user_meta_data ->> 'full_name', new.email_confirmed_at, now())
-  on conflict do update set
-    id = excluded.id,
-    email = excluded.email,
-    full_name = coalesce(excluded.full_name, public.profiles.full_name),
-    email_verified_at = excluded.email_verified_at,
-    password_hash = null,
-    updated_at = now();
+    update public.profiles
+    set id = new.id,
+        full_name = coalesce(new.raw_user_meta_data ->> 'full_name', full_name),
+        email_verified_at = new.email_confirmed_at,
+        password_hash = null,
+        updated_at = now()
+    where email = new.email and id <> new.id;
+  else
+    insert into public.profiles (id, email, full_name, email_verified_at, updated_at)
+    values (new.id, new.email, new.raw_user_meta_data ->> 'full_name', new.email_confirmed_at, now())
+    on conflict (id) do update set
+      email = excluded.email,
+      full_name = coalesce(excluded.full_name, public.profiles.full_name),
+      email_verified_at = excluded.email_verified_at,
+      password_hash = null,
+      updated_at = now();
+  end if;
 
   insert into public.coin_wallets (user_id, balance, updated_at)
   values (new.id, 50, now())
