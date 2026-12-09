@@ -6,5 +6,4 @@ tsconfig.tsbuildinfo
 .env
 .env.*
 !.env.example
-supabase/.temp/
 npm-debug.log*

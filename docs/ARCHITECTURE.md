@@ -1,72 +1,36 @@
 # Architecture
 
-## Version 1 decision
+The Next.js application uses Docker Compose PostgreSQL through Prisma. The app owns accounts, session cookies, email verification, password recovery, learner progress, rewards, coupon redemption, and the platform directory. Resend delivers verification and recovery messages. The static learning studio remains in `app/dist/` and is served by the same Next.js app.
 
-Version 1 uses **Supabase** for PostgreSQL, Auth, Storage, RLS, SQL migrations, and Edge Functions. **Prisma is retained as a server-only typed ORM** in the Next.js integration app; Supabase SQL migrations remain the only schema migration history. We are not adding NestJS, Redis, or a second API service.
-
-The current static site remains intact as the content prototype. A minimal Next.js integration scaffold now provides the OAuth callback, session refresh, and trusted server-side access helpers; the existing login UI and glass styling are unchanged.
-
-    Browser / static learning app
-      │ Supabase Auth session
-      ▼
-    Supabase Auth ─────────► Google and email/password sign-in
-      │
-      ├──► Supabase PostgreSQL ─► courses, enrollments, coupons, progress
-      ├──► Edge Functions / SQL RPC ─► coupon redemption and signed downloads
-      └──► Private Storage ─► protected PDFs and other downloads
+```text
+Browser ──► Next.js pages and API routes ──► Prisma ──► Docker PostgreSQL
+                            │
+                            └──► Resend email API
+```
 
 ## Responsibilities
 
-| Layer | Responsibilities | Must not do |
-| --- | --- | --- |
-| Frontend | Render catalog/course UI, collect coupon input, show access state | Decide entitlement or create active enrollments |
-| Supabase Auth | Authenticate users and maintain sessions | Grant course access by itself |
-| PostgreSQL + RLS | Store durable data and constrain user-level reads/writes | Trust client-provided user IDs or roles |
-| Edge Function / RPC | Validate and atomically redeem coupons, check entitlement, create signed URLs | Expose service-role credentials to the browser |
-| Prisma in Next.js server code | Typed trusted server-side queries | Run in the browser or replace RLS authorization checks |
-| Private Storage | Store protected PDFs/assets | Serve protected files from public URLs |
+- Next.js server routes validate requests, derive identity from a signed HTTP-only session, and enforce enrollment and admin checks.
+- PostgreSQL stores accounts, courses, enrollments, coupons, rewards, and progress.
+- Prisma schema at `prisma/schema.prisma` is the current database schema. Apply it with `npm run db:push`; `scripts/seed.mjs` seeds the initial courses and platform directory.
+- Resend sends one-time email verification and password-reset links. `RESEND_API_KEY` and a verified `EMAIL_FROM` are required for delivery.
+- Docker Compose runs local PostgreSQL with a persistent named volume.
 
-## Authentication and authorization
+## Security boundaries
 
-- Enable Google OAuth and email/password authentication in Supabase Auth.
-- Create a profiles record linked to auth.users when a user first signs in.
-- Store roles in protected database data; learners must never be able to make themselves an admin.
-- Enable RLS on every exposed learner-data table. Learners can access only their own profile, progress, notes, and enrollment rows.
-- The browser may read an active enrollment for the signed-in user, but cannot insert or activate an enrollment directly.
-- Coupon redemption, admin changes, and signed download creation run only in an Edge Function or a carefully permissioned SQL RPC.
-- Keep Supabase service-role keys server-side only. Commit only environment-variable names in .env.example.
-- Prisma uses a private server-only database user; because it can bypass RLS, every Prisma-backed operation must independently verify the current user and permissions.
+- Passwords are stored as scrypt hashes. `AUTH_SECRET` signs session cookies and must be a private random value of at least 32 characters.
+- Auth tokens are random, stored as SHA-256 hashes, expire, and are single use.
+- Do not trust client-provided user IDs, roles, coin balances, or enrollment status. The server derives the current user and performs authorization against PostgreSQL.
+- Coupon redemptions lock and validate the coupon in a database transaction, record redemption and audit entries, and enforce a per-user attempt limit.
+- Do not expose `DATABASE_URL`, `AUTH_SECRET`, or `RESEND_API_KEY` to browser code.
 
-## Entitlement rule
+## Local operations
 
-An enrollment is the source of truth for paid access. Protected lessons, quizzes, labs, and downloads require an enrollment where status is active.
+- `npm run db:local:start` starts Postgres.
+- `npm run db:push` applies the Prisma schema and seeds default course/platform rows.
+- `npm run db:local:stop` stops Postgres while preserving its volume.
+- `npm run db:reset` removes the local volume and creates an empty database before applying schema and seed data.
 
-    Sign in → redeem valid coupon → transaction activates enrollment → access check passes → protected content opens
+Adding another platform requires deploying its route on the same origin and adding a row to `platform_registry` or an entry to `NEXT_PUBLIC_PLATFORM_REGISTRY`. A separate hostname needs an explicit SSO handoff because it cannot read this app's session cookie.
 
-Frontend route guards improve usability but are not security. The Edge Function/RPC or server layer must re-check active enrollment before returning protected content or signed download URLs.
-
-## Coupon redemption boundary
-
-The redemption operation is a single database transaction:
-
-1. Normalize and hash the submitted code.
-2. Lock and validate the matching coupon: active, 100% discount, correct course, valid date window, available uses.
-3. Handle any existing enrollment according to the lifecycle in DATABASE.md.
-4. Create or update the enrollment at ₹0.
-5. Record the immutable redemption and increment the usage count.
-6. Commit, or roll back every change on failure.
-
-Rate-limit coupon redemption by authenticated user at the Edge Function boundary. Add an IP-based limit at deployment/API-gateway level. Log redemption attempts without storing coupon plaintext.
-
-## Deployment and operations
-
-- Use separate Supabase development and production projects before release.
-- Keep schema changes in ordered SQL migrations under supabase/migrations/.
-- Run migrations and RLS tests in CI before merging backend changes.
-- Use Supabase backups/Point-in-Time Recovery according to the chosen plan; document restoration before launch.
-- Add structured application/Edge Function logs and error monitoring.
-- Store PDFs in a private bucket and return short-lived signed URLs only after entitlement verification.
-
-## Future boundary
-
-A separate API service can be introduced later if integrations or scale require it. Live payment processing remains disabled until a provider is selected and its signed webhook is implemented. V1 includes payment-ready order and attempt records; only verified server-side payment evidence may activate an enrollment.
+Paid access remains enrollment based. Payment processing is not enabled; only verified server-side payment evidence may activate a paid enrollment.

@@ -15,10 +15,6 @@ export default async function CheckoutPage({
 }: {
   searchParams: Promise<{ course?: string }>;
 }) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    redirect("/login");
-  }
-
   const { user, courses } = await getPublishedCoursesWithAccess();
   if (!user) {
     redirect("/login?next=/checkout");

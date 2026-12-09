@@ -58,12 +58,15 @@ enum CoinRewardType {
   signup
   module_completion
   quiz_completion
+  video_completion
   @@map("coin_reward_type")
 }
 
 model Profile {
   id           String             @id @db.Uuid
   email        String?            @unique
+  passwordHash String?            @map("password_hash")
+  emailVerifiedAt DateTime?        @map("email_verified_at") @db.Timestamptz(6)
   fullName     String?            @map("full_name")
   avatarUrl    String?            @map("avatar_url")
   role         ProfileRole        @default(learner)
@@ -79,7 +82,64 @@ model Profile {
   coinTransactions CoinTransaction[]
   moduleCompletions ModuleCompletion[]
   quizAttempts QuizAttempt[]
+  learnerStats LearnerActivityStats?
+  studioProgress LearnerStudioProgress?
+  studioCompletions LearnerStudioCompletion[]
+  authTokens AuthToken[]
   @@map("profiles")
+}
+
+model AuthToken {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  purpose   String
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, purpose])
+  @@map("auth_tokens")
+}
+
+model PlatformRegistry {
+  id          String   @id
+  name        String
+  description String
+  href        String
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(100) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  @@map("platform_registry")
+}
+
+model LearnerActivityStats {
+  userId         String    @id @map("user_id") @db.Uuid
+  watchSeconds   BigInt    @default(0) @map("watch_seconds")
+  testsTaken     Int       @default(0) @map("tests_taken")
+  welcomeSeenAt  DateTime? @map("welcome_seen_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user           Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("learner_activity_stats")
+}
+
+model LearnerStudioProgress {
+  userId    String   @id @map("user_id") @db.Uuid
+  progress  Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("learner_studio_progress")
+}
+
+model LearnerStudioCompletion {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  activityType String   @map("activity_type")
+  activityKey  String   @map("activity_key")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user         Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, activityType, activityKey])
+  @@map("learner_studio_completions")
 }
 
 model Course {

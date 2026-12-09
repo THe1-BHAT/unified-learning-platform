@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { clearSession } from "../../../lib/auth";
 
 function getPublicOrigin(request: NextRequest): string {
   const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
@@ -18,22 +18,10 @@ function getPublicOrigin(request: NextRequest): string {
 }
 
 async function handleSignOut(request: NextRequest) {
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    try {
-      const supabase = await createSupabaseServerClient();
-      await supabase.auth.signOut();
-    } catch {
-      // Clear auth cookies on the redirect response even if remote sign-out fails.
-    }
-  }
+  await clearSession();
 
   const homeUrl = new URL("/", getPublicOrigin(request));
   const response = NextResponse.redirect(homeUrl, { status: 303 });
-  for (const cookie of request.cookies.getAll()) {
-    if (cookie.name.startsWith("sb-")) {
-      response.cookies.delete(cookie.name);
-    }
-  }
   return response;
 }
 

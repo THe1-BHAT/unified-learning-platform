@@ -1,13 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { currentUser } from "../../lib/auth";
+import { prisma } from "../../lib/prisma";
 
 export async function setLeaderboardVisibility(formData: FormData) {
   const visible = formData.get("visible") === "true";
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await currentUser();
   if (!user) return;
-  await supabase.from("profiles").update({ show_on_leaderboard: visible }).eq("id", user.id);
+  await prisma.profile.update({ where: { id: user.id }, data: { showOnLeaderboard: visible } });
   revalidatePath("/dashboard");
 }

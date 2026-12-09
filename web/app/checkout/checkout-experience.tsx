@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
 import type { CourseWithAccess } from "../../lib/course-access";
 import { AuthShell } from "../shared/auth-shell";
 import "../login/login.css";
@@ -145,106 +144,43 @@ export default function CheckoutExperience({
       return;
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !anonKey) {
-      setCouponFeedback({ kind: "error", text: "Supabase is not configured in this environment." });
-      return;
-    }
-
     setCouponLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !session?.access_token) {
-        setCouponFeedback({ kind: "error", text: "Your session expired. Sign in again to redeem a coupon." });
-        return;
-      }
-
-      const targetSlugs = courses.filter((c) => !c.enrolled).map((c) => c.slug);
-      const slugsToRedeem = targetSlugs.length ? targetSlugs : ["cybersecurity", "data-engineering-mlops"];
-
-      let redeemedCount = 0;
+      const targetSlugs = courses.filter((course) => !course.enrolled).map((course) => course.slug);
+      const redeemedSlugs: string[] = [];
       let lastErrorMessage = "This coupon cannot be used.";
-
-      for (const slug of slugsToRedeem) {
-        const response = await fetch(`${supabaseUrl}/functions/v1/redeem-coupon`, {
+      for (const slug of targetSlugs) {
+        const response = await fetch("/api/redeem-coupon", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
-            apikey: anonKey,
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ courseSlug: slug, code: trimmed }),
         });
-
         if (response.ok) {
-          redeemedCount += 1;
+          redeemedSlugs.push(slug);
         } else {
-          const payload = (await response.json().catch(() => ({}))) as { error?: string };
+          const payload = await response.json().catch(() => ({})) as { error?: string };
           if (payload.error) lastErrorMessage = payload.error;
         }
       }
 
-      if (redeemedCount > 0) {
-        await activateDemoSubscription();
-        setCourses((prev) =>
-          prev.map((course) => ({
-            ...course,
-            enrolled: true,
-            enrollmentStatus: "active",
-            enrollmentSource: "coupon",
-          })),
-        );
-        setCouponCode(trimmed);
-        setCouponFeedback({
-          kind: "success",
-          text: `${trimmed} applied! 100% discount activated — total updated from ₹2,500 to ₹0.`,
-        });
-        setInvoiceDetails(createInvoice(`Coupon (${trimmed})`, true));
-        setShowSubscribedModal(true);
-        router.refresh();
+      if (redeemedSlugs.length === 0) {
+        setCouponFeedback({ kind: "error", text: lastErrorMessage });
         return;
       }
-
-      if (trimmed === DEMO_COUPON_CODE) {
-        await activateDemoSubscription();
-        setDemoUnlocked(true);
-        setCouponCode(DEMO_COUPON_CODE);
-        setCouponFeedback({
-          kind: "success",
-          text: "STUDENTOFFER applied (100% off)! Total changed from ₹2,500 to ₹0.",
-        });
-        setInvoiceDetails(createInvoice(`Coupon (${DEMO_COUPON_CODE})`, true));
-        setShowSubscribedModal(true);
-        router.refresh();
-        return;
-      }
-
-      setCouponFeedback({ kind: "error", text: lastErrorMessage });
+      setCourses((previous) => previous.map((course) => redeemedSlugs.includes(course.slug)
+        ? { ...course, enrolled: true, enrollmentStatus: "active", enrollmentSource: "coupon" }
+        : course));
+      setCouponCode(trimmed);
+      setCouponFeedback({ kind: "success", text: `${trimmed} applied to ${redeemedSlugs.length} course${redeemedSlugs.length === 1 ? "" : "s"}.` });
+      setInvoiceDetails(createInvoice(`Coupon (${trimmed})`, true));
+      setShowSubscribedModal(true);
+      router.refresh();
     } catch {
-      if (trimmed === DEMO_COUPON_CODE) {
-        await activateDemoSubscription();
-        setDemoUnlocked(true);
-        setCouponCode(DEMO_COUPON_CODE);
-        setCouponFeedback({
-          kind: "success",
-          text: "STUDENTOFFER applied (100% off)! Total changed from ₹2,500 to ₹0.",
-        });
-        setInvoiceDetails(createInvoice(`Coupon (${DEMO_COUPON_CODE})`, true));
-        setShowSubscribedModal(true);
-        router.refresh();
-        return;
-      }
-      setCouponFeedback({
-        kind: "error",
-        text: "Could not reach the coupon service. Check your connection and try again.",
-      });
+      setCouponFeedback({ kind: "error", text: "Could not reach the coupon service. Check your connection and try again." });
     } finally {
       setCouponLoading(false);
     }
   }
-
   function handleCouponSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void applyCoupon(couponCode);

@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "../../../lib/supabase/server";
+import { currentUser } from "../../../lib/auth";
+import { prisma } from "../../../lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path?: string[] }> },
 ) {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await currentUser();
   const { path = [] } = await params;
   const isEntry = path.length === 0 || (path.length === 1 && path[0] === "index.html");
 
@@ -46,13 +46,7 @@ export async function GET(
   const hasDemoCookie = demoSubscribedIds.includes(user.id);
   let hasActiveEnrollment = hasDemoCookie;
   if (!hasActiveEnrollment) {
-    const { data: activeRows } = await supabase
-      .from("enrollments")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("status", "active")
-      .limit(1);
-    hasActiveEnrollment = Boolean(activeRows && activeRows.length > 0);
+    hasActiveEnrollment = Boolean(await prisma.enrollment.findFirst({ where: { userId: user.id, status: "active" }, select: { id: true } }));
   }
 
   const relativePath = path.length ? path.join("/") : "index.html";
@@ -66,7 +60,7 @@ export async function GET(
     const fileContents = await readFile(file);
     let body: BodyInit = new Uint8Array(fileContents);
     if (extname(file).toLowerCase() === ".html") {
-      const displayName = String(user.user_metadata.full_name || user.email?.split("@")[0] || "Learner").trim();
+      const displayName = String(user.fullName || user.email?.split("@")[0] || "Learner").trim();
       const initial = Array.from(displayName)[0]?.toLocaleUpperCase() || "L";
       const safeName = escapeHtml(displayName);
       const safeInitial = escapeHtml(initial);

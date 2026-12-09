@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
 import "../login/login.css";
 
 export default function ResetPasswordPage() {
@@ -21,9 +20,10 @@ export default function ResetPasswordPage() {
     if (password !== confirm) return setFeedback("Those passwords don’t match yet.");
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) throw error;
+      const token = new URLSearchParams(window.location.search).get("token");
+      const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "reset", token, password }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
       setFeedback("Password updated. Taking you to sign in…");
       window.setTimeout(() => router.replace("/login"), 1200);
     } catch {

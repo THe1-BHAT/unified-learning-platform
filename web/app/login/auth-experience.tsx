@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { createSupabaseBrowserClient, setRememberPreference } from "../../lib/supabase/browser";
-import { AuthShell } from "../shared/auth-shell";
+import CursorFlow from "../cursor-flow";
 import LearningIllustration from "./learning-illustration";
+import type { Platform } from "../../lib/platforms";
 import "./login.css";
 
 type AuthMode = "login" | "signup";
@@ -18,13 +19,8 @@ const providers: { id: OAuthProvider; label: string; mark: ReactNode }[] = [
   { id: "linkedin_oidc", label: "LinkedIn", mark: <LinkedInMark /> },
 ];
 
-const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-const configuredProviders = new Set<OAuthProvider>(
-  (process.env.NEXT_PUBLIC_SUPABASE_AUTH_PROVIDERS ?? "")
-    .split(",")
-    .map((provider) => provider.trim())
-    .filter((provider): provider is OAuthProvider => providers.some((item) => item.id === provider)),
-);
+const configured = true;
+const configuredProviders = new Set<OAuthProvider>();
 
 function safeNextPath(value: string | null) {
   if (!value) return "/studio/";
@@ -36,7 +32,8 @@ function safeNextPath(value: string | null) {
   }
 }
 
-export default function AuthExperience() {
+export default function AuthExperience({ platforms }: { platforms: Platform[] }) {
+  const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -45,13 +42,19 @@ export default function AuthExperience() {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [nextPath, setNextPath] = useState("/studio/");
+  const [selectedPlatform, setSelectedPlatform] = useState(platforms[0]?.id ?? "learning-studio");
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       const query = new URLSearchParams(window.location.search);
-      setNextPath(safeNextPath(query.get("next")));
+      const requestedPlatform = platforms.find((platform) => platform.id === query.get("platform"));
+      const requestedNext = query.get("next");
+      setSelectedPlatform(requestedPlatform?.id ?? platforms.find((platform) => platform.href === safeNextPath(requestedNext))?.id ?? platforms[0]?.id ?? "learning-studio");
+      setNextPath(requestedNext ? safeNextPath(requestedNext) : requestedPlatform?.href ?? platforms[0]?.href ?? "/studio/");
       if (query.get("mode") === "signup") setMode("signup");
-      if (query.get("auth") === "error") {
+      if (query.get("auth") === "verify-error") {
+        setFeedback({ kind: "error", text: "That verification link is invalid or expired. Request a new one below." });
+      } else if (query.get("auth") === "error") {
         setFeedback({ kind: "error", text: "We couldn’t complete sign-in. Please try again." });
       } else if (query.get("confirmed") === "1") {
         setFeedback({ kind: "success", text: "Your email is confirmed. You can sign in now." });
@@ -59,13 +62,20 @@ export default function AuthExperience() {
       setRememberMe(document.cookie.split("; ").some((cookie) => cookie.trim() === "nxv-remember=1"));
     }, 0);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [platforms]);
+
+  function selectPlatform(id: string) {
+    const platform = platforms.find((item) => item.id === id);
+    if (!platform) return;
+    setSelectedPlatform(platform.id);
+    setNextPath(platform.href);
+  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback(null);
     if (!configured) {
-      setFeedback({ kind: "error", text: "Authentication is not connected yet. Add the Supabase URL and public key to the app environment." });
+      setFeedback({ kind: "error", text: "Authentication is unavailable. Start Docker Postgres and configure the app environment." });
       return;
     }
 
@@ -77,11 +87,9 @@ export default function AuthExperience() {
     if (forgotPassword) {
       setLoading(true);
       try {
-        const supabase = createSupabaseBrowserClient({ rememberMe });
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
-        });
-        if (error) throw error;
+        const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "forgot", email }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
         setFeedback({ kind: "success", text: "If an account exists for that address, a password reset link is on its way." });
       } catch {
         setFeedback({ kind: "error", text: "We couldn’t send the reset link. Check the email address and try again." });
@@ -111,36 +119,17 @@ export default function AuthExperience() {
       }
     }
 
-    setRememberPreference(rememberMe);
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient({ rememberMe });
+      const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: mode === "signup" ? "signup" : "login", email, password, fullName, rememberMe }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Please try again.");
       if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: fullName },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent("/studio/?welcome=1")}`,
-          },
-        });
-        if (error) throw error;
-        if (data.session) {
-          window.location.assign(nextPath);
-          return;
-        } else {
-          setFeedback({ kind: "success", text: "Account created. Check your email to confirm your address, then sign in." });
-          setMode("login");
-        }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        window.location.assign(nextPath);
-        return;
-      }
+        setFeedback({ kind: "success", text: result.message });
+        setMode("login");
+      } else { router.replace(nextPath); router.refresh(); }
     } catch (error) {
-      const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
-      const message = `${code} ${error instanceof Error ? error.message : "Please try again in a moment."}`;
+      const message = error instanceof Error ? error.message : "Please try again in a moment.";
       setFeedback({ kind: "error", text: friendlyAuthError(message) });
     } finally {
       setLoading(false);
@@ -149,29 +138,21 @@ export default function AuthExperience() {
 
   async function signInWith(provider: OAuthProvider) {
     if (!configured) {
-      setFeedback({ kind: "error", text: "Connect Supabase before enabling social sign-in." });
+      setFeedback({ kind: "error", text: "Social sign-in is not configured. Use email and password." });
       return;
     }
     if (!configuredProviders.has(provider)) {
       const label = providers.find((item) => item.id === provider)?.label ?? provider;
-      setFeedback({ kind: "info", text: `${label} sign-in is not configured for this project. Use email and password or configure this provider in Supabase Auth.` });
+      setFeedback({ kind: "info", text: `${label} sign-in is not configured. Use email and password.` });
       return;
     }
     setFeedback(null);
-    setRememberPreference(rememberMe);
     setLoading(true);
     try {
-      const supabase = createSupabaseBrowserClient({ rememberMe });
-      const callback = new URL("/auth/callback", window.location.origin);
-      callback.searchParams.set("next", nextPath);
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: callback.toString() },
-      });
-      if (error) throw error;
+      throw new Error("Social sign-in is not configured. Use email and password.");
     } catch (error) {
       const raw = error instanceof Error ? error.message : "";
-      setFeedback({ kind: "error", text: friendlyAuthError(raw, "This sign-in provider isn’t enabled for this Supabase project yet.") });
+      setFeedback({ kind: "error", text: friendlyAuthError(raw, "This sign-in provider is not configured yet.") });
       setLoading(false);
     }
   }
@@ -183,8 +164,30 @@ export default function AuthExperience() {
     setFeedback(null);
   }
 
+  async function resendVerification() {
+    const email = (document.getElementById("email") as HTMLInputElement | null)?.value.trim().toLowerCase() ?? "";
+    if (!email) {
+      setFeedback({ kind: "error", text: "Enter your email address first." });
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/auth", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "resend-verification", email }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setFeedback({ kind: "success", text: result.message });
+    } catch {
+      setFeedback({ kind: "error", text: "We couldn’t send a verification link. Check email delivery settings and try again." });
+    } finally { setLoading(false); }
+  }
+
   return (
-    <AuthShell>
+    <main className="auth-shell">
+      <CursorFlow />
+      <div className="auth-ambient auth-ambient-one" aria-hidden="true" />
+      <div className="auth-ambient auth-ambient-two" aria-hidden="true" />
+      <div className="auth-grid-glow" aria-hidden="true" />
+
       <section className="brand-panel" aria-label="NxGenVarsity and Prerana">
         <div className="brand-topline">
           <a className="brand-lockup" href="/" aria-label="NxGenVarsity and Prerana home">
@@ -228,6 +231,16 @@ export default function AuthExperience() {
             <p className="card-subtitle">{forgotPassword ? "We’ll email you a secure link to get back in." : mode === "login" ? "Your learning journey is right where you left it." : "Join a community learning toward a smarter tomorrow."}</p>
           </div>
 
+          {platforms.length > 1 && !forgotPassword && (
+            <label className="field-label platform-select-label" htmlFor="platform-select">
+              <span>Choose a platform</span>
+              <select id="platform-select" className="platform-select" value={selectedPlatform} onChange={(event) => selectPlatform(event.target.value)} disabled={loading}>
+                {platforms.map((platform) => <option key={platform.id} value={platform.id}>{platform.name}</option>)}
+              </select>
+              <span className="platform-select-description">{platforms.find((platform) => platform.id === selectedPlatform)?.description}</span>
+            </label>
+          )}
+
           {!forgotPassword && (
             <div className="auth-tabs" role="tablist" aria-label="Choose an account action">
               <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""} onClick={() => switchMode("login")}>Log in</button>
@@ -235,7 +248,7 @@ export default function AuthExperience() {
             </div>
           )}
 
-          {!configured && <div className="setup-note" role="status"><span className="setup-note-dot" /> Supabase Auth will be ready when this app is connected to its project.</div>}
+          {!configured && <div className="setup-note" role="status"><span className="setup-note-dot" /> Start Docker Postgres and configure account email to enable sign-in.</div>}
 
           <form className="auth-form" onSubmit={onSubmit} noValidate>
             {mode === "signup" && !forgotPassword && (
@@ -280,6 +293,7 @@ export default function AuthExperience() {
             )}
 
             {feedback && <div className={`form-feedback ${feedback.kind}`} role={feedback.kind === "error" ? "alert" : "status"} aria-live="polite">{feedback.kind === "success" && <CheckIcon />}{feedback.text}</div>}
+            {feedback?.text.includes("confirm your email") && <button className="text-action" type="button" onClick={resendVerification} disabled={loading}>Resend verification email</button>}
 
             <button className="primary-submit" type="submit" disabled={loading || !configured}>
               {loading ? <><span className="spinner" /> Working securely…</> : forgotPassword ? <>Send reset link <ArrowIcon /></> : mode === "login" ? <>Log in <ArrowIcon /></> : <>Create account <ArrowIcon /></>}
@@ -293,12 +307,12 @@ export default function AuthExperience() {
               <div className="divider"><span /> <span>or continue with</span> <span /></div>
               <div className="social-row" aria-label="Continue with a social account">
                 {providers.map((provider) => (
-                  <button key={provider.id} type="button" className="social-button" aria-label={configuredProviders.has(provider.id) ? `Continue with ${provider.label}` : `${provider.label} sign-in is not configured`} title={configuredProviders.has(provider.id) ? `Continue with ${provider.label}` : `Configure ${provider.label} OAuth in Supabase to enable`} disabled={loading || !configured || !configuredProviders.has(provider.id)} onClick={() => signInWith(provider.id)}>
+                  <button key={provider.id} type="button" className="social-button" aria-label={`${provider.label} sign-in is not configured`} title={`${provider.label} sign-in is not configured`} disabled>
                     {provider.mark}<span className="social-tooltip">{provider.label}</span>
                   </button>
                 ))}
               </div>
-              <p className="social-setup-hint">{configuredProviders.size ? `Configured social sign-in: ${providers.filter((provider) => configuredProviders.has(provider.id)).map((provider) => provider.label).join(", ")}.` : "Social sign-in is not configured for this project. Use email and password, or configure an OAuth provider in Supabase Auth."}</p>
+              <p className="social-setup-hint">Social sign-in is not configured. Use email and password.</p>
             </>
           )}
 
@@ -310,29 +324,17 @@ export default function AuthExperience() {
         </div>
         <p className="form-panel-footnote">By continuing, you agree to learn with curiosity and respect.</p>
       </section>
-    </AuthShell>
+    </main>
   );
 }
 
 function friendlyAuthError(message: string, fallback?: string) {
   const value = message.toLowerCase();
-  if (value.includes("email_address_not_authorized") || value.includes("email address not authorized")) {
-    return "Supabase cannot send confirmation emails to this address yet. Configure custom SMTP in Supabase Auth to allow public sign-ups.";
-  }
-  if (value.includes("over_email_send_rate_limit") || value.includes("email rate limit exceeded")) {
-    return "The Supabase email limit has been reached. Configure custom SMTP or wait before trying again.";
-  }
-  if (value.includes("database error saving new user") || value.includes("database error creating new user")) {
-    return "Supabase could not create this account. Check the project's Auth and Postgres logs for a profile trigger error.";
-  }
-  if (value.includes("redirect_url_not_allowed") || value.includes("redirect url not allowed")) {
-    return "This site's callback URL is not allowed in Supabase. Add the deployed /auth/callback URL under Authentication URL Configuration.";
-  }
   if (value.includes("invalid login credentials")) return "That email and password combination didn’t match. Try again or reset your password.";
   if (value.includes("email not confirmed")) return "Please confirm your email using the link we sent before signing in.";
   if (value.includes("already registered") || value.includes("already been registered")) return "An account may already use this email. Try logging in instead.";
   if (value.includes("user already registered")) return "An account may already use this email. Try logging in instead.";
-  if (value.includes("provider is not enabled") || value.includes("unsupported provider")) return fallback ?? "This sign-in provider isn’t enabled for this Supabase project yet.";
+  if (value.includes("provider is not enabled") || value.includes("unsupported provider")) return fallback ?? "This sign-in provider isn’t configured yet.";
   if (value.includes("network") || value.includes("fetch")) return "We couldn’t reach the sign-in service. Check your connection and try again.";
   return fallback ?? "We couldn’t complete that request. Check your details and try again.";
 }

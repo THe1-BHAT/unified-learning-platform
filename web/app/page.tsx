@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import LotusWelcome from "./lotus-welcome";
-import { createSupabaseServerClient } from "../lib/supabase/server";
+import { currentUser } from "../lib/auth";
 import "./login/login.css";
 import "./intro.css";
 
@@ -13,10 +13,6 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    const supabase = await createSupabaseServerClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) redirect("/studio/");
-  }
+  if (await currentUser()) redirect("/platforms");
   return <LotusWelcome />;
 }
