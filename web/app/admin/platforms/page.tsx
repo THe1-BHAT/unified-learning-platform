@@ -3,6 +3,7 @@ import { currentUser } from "../../../lib/auth";
 import { getPlatforms } from "../../../lib/platforms";
 import { addPlatformLink } from "./actions";
 import RemovePlatformButton from "./remove-platform-button";
+import CursorFlow from "../../cursor-flow";
 import "../../login/login.css";
 import "./admin-platforms.css";
 
@@ -17,9 +18,11 @@ export default async function ManagePlatformsPage({ searchParams }: { searchPara
 
   return (
     <main className="auth-shell admin-platform-shell">
+      <CursorFlow />
       <section className="admin-platform-panel">
         <p className="welcome-line">NXGENVARSITY × PRERANA</p>
-        <h1 className="dashboard-title">Manage courses</h1>
+        <h1 className="dashboard-title">Manage learning spaces</h1>
+        <nav className="admin-page-nav" aria-label="Admin navigation"><a href="/platforms">Course selection <span>↗</span></a><a href="/admin/users">View students <span>→</span></a><a href="/dashboard">Account <span>⌂</span></a></nav>
         <p className="card-subtitle">Add a course heading and HTTPS link. It will appear on the selection page right after you save.</p>
 
         {added && <p className="form-feedback success" role="status">Course added to the selection page.</p>}
@@ -46,7 +49,7 @@ export default async function ManagePlatformsPage({ searchParams }: { searchPara
             {platform.id !== "learning-studio" && <RemovePlatformButton id={platform.id} name={platform.name} />}
           </li>)}</ul>
         </section>
-        <nav className="admin-platform-nav"><a href="/platforms">View selection page</a><a href="/dashboard">Back to account</a></nav>
+        <nav className="admin-platform-nav"><a href="/platforms">← Course selection</a><a href="/admin/users">View students →</a><a href="/dashboard">Account</a></nav>
       </section>
     </main>
   );

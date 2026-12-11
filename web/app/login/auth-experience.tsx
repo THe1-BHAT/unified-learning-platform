@@ -4,9 +4,9 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import CursorFlow from "../cursor-flow";
 import LearningIllustration from "./learning-illustration";
-import type { Platform } from "../../lib/platforms";
 import { createClient } from "../../lib/supabase/client";
 import "./login.css";
+import "./login-polish.css";
 
 type AuthMode = "login" | "signup";
 type Feedback = { kind: "error" | "success" | "info"; text: string } | null;
@@ -32,7 +32,7 @@ function safeNextPath(value: string | null) {
   }
 }
 
-export default function AuthExperience({ platforms }: { platforms: Platform[] }) {
+export default function AuthExperience() {
   const [mode, setMode] = useState<AuthMode>("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -41,14 +41,11 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
   const [forgotPassword, setForgotPassword] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [nextPath, setNextPath] = useState("/platforms");
-  const [selectedPlatform, setSelectedPlatform] = useState(platforms[0]?.id ?? "learning-studio");
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       const query = new URLSearchParams(window.location.search);
-      const requestedPlatform = platforms.find((platform) => platform.id === query.get("platform"));
       const requestedNext = query.get("next");
-      setSelectedPlatform(requestedPlatform?.id ?? platforms.find((platform) => platform.href === safeNextPath(requestedNext))?.id ?? platforms[0]?.id ?? "learning-studio");
       setNextPath(requestedNext ? safeNextPath(requestedNext) : "/platforms");
       if (query.get("mode") === "signup") setMode("signup");
       if (query.get("auth") === "verify-error") {
@@ -60,14 +57,7 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
       }
     }, 0);
     return () => window.clearTimeout(timeout);
-  }, [platforms]);
-
-  function selectPlatform(id: string) {
-    const platform = platforms.find((item) => item.id === id);
-    if (!platform) return;
-    setSelectedPlatform(platform.id);
-    setNextPath("/platforms");
-  }
+  }, []);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -245,16 +235,6 @@ export default function AuthExperience({ platforms }: { platforms: Platform[] })
             <h2>{forgotPassword ? "Reset your password" : mode === "login" ? "Log in to continue" : "Create your account"}</h2>
             <p className="card-subtitle">{forgotPassword ? "We’ll email you a secure link to get back in." : mode === "login" ? "Your learning journey is right where you left it." : "Join a community learning toward a smarter tomorrow."}</p>
           </div>
-
-          {platforms.length > 1 && !forgotPassword && (
-            <label className="field-label platform-select-label" htmlFor="platform-select">
-              <span>Choose a platform</span>
-              <select id="platform-select" className="platform-select" value={selectedPlatform} onChange={(event) => selectPlatform(event.target.value)} disabled={loading}>
-                {platforms.map((platform) => <option key={platform.id} value={platform.id}>{platform.name}</option>)}
-              </select>
-              <span className="platform-select-description">{platforms.find((platform) => platform.id === selectedPlatform)?.description}</span>
-            </label>
-          )}
 
           {!forgotPassword && (
             <div className="auth-tabs" role="tablist" aria-label="Choose an account action">
