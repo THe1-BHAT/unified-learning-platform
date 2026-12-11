@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import type { Prisma } from "../../../../generated/prisma/client";
 import { currentUser } from "../../../lib/auth";
 import { prisma } from "../../../lib/prisma";
 
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
     if (new TextEncoder().encode(serialized).length > 262144) {
       return NextResponse.json({ error: "Learning progress is too large to save." }, { status: 413 });
     }
-    const savedProgress = body.studio_progress as Record<string, unknown>;
+    const savedProgress = body.studio_progress as Prisma.InputJsonObject;
     const doneCount = Array.isArray(savedProgress.done) ? savedProgress.done.length : 0;
     await prisma.$transaction([
       prisma.learnerStudioProgress.upsert({ where: { userId: user.id }, create: { userId: user.id, progress: savedProgress }, update: { progress: savedProgress } }),
