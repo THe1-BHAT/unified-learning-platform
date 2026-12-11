@@ -1,5 +1,6 @@
-.auth-shell.login-shell{display:grid;width:100%;height:auto;min-height:100vh;min-height:100svh;align-items:center;overflow-x:clip;overflow-y:visible;padding-block:clamp(16px,2.4vh,30px)}
-html:has(.login-shell),body:has(.login-shell){min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 12% 77%,rgba(107,190,165,.3),transparent 34rem),radial-gradient(ellipse at 82% 14%,rgba(160,177,225,.25),transparent 34rem),radial-gradient(ellipse at 74% 84%,rgba(231,180,123,.22),transparent 38rem),linear-gradient(135deg,#edf3ed 0%,#e9f0ed 48%,#f2eee6 100%)}
+.auth-shell.login-shell{display:grid;width:100%;height:auto;min-height:100vh;min-height:100svh;align-items:center;overflow-x:clip;overflow-y:visible;padding-block:clamp(16px,2.4vh,30px);background:transparent}
+html:has(.login-shell){min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 12% 77%,rgba(107,190,165,.3),transparent 34rem),radial-gradient(ellipse at 82% 14%,rgba(160,177,225,.25),transparent 35rem),radial-gradient(ellipse at 74% 84%,rgba(231,180,123,.22),transparent 38rem),linear-gradient(135deg,#edf3ed 0%,#e9f0ed 48%,#f2eee6 100%);background-attachment:fixed;background-size:cover}
+body:has(.login-shell){min-height:100vh;min-height:100svh;background:transparent}
 .login-shell .brand-copy h1{max-width:740px;font-size:clamp(38px,4.35vw,68px);line-height:1.07;overflow-wrap:normal;text-wrap:balance}
 .login-shell .brand-copy{margin-top:clamp(24px,5vh,68px)}
 .login-shell>.cursor-flow{opacity:1}
