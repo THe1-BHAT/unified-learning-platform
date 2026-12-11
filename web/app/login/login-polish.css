@@ -1,4 +1,4 @@
-.auth-shell{min-height:100svh;align-items:center;overflow-x:hidden;overflow-y:auto;padding-block:clamp(20px,3.2vh,42px)}
+.auth-shell{min-height:100svh;align-items:center;overflow-x:clip;overflow-y:visible;padding-block:clamp(16px,2.4vh,30px)}
 .brand-copy h1{max-width:740px;font-size:clamp(38px,4.35vw,68px);line-height:1.07;overflow-wrap:normal;text-wrap:balance}
 .brand-copy{margin-top:clamp(24px,5vh,68px)}
 .auth-shell>.cursor-flow{opacity:1}
