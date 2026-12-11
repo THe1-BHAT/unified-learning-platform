@@ -75,17 +75,17 @@ export async function POST(request: NextRequest) {
     try {
       const result = await prisma.$transaction(async (tx) => {
         const created = await tx.learnerStudioCompletion.createMany({ data: [{ userId: user.id, activityType, activityKey }], skipDuplicates: true });
-        if (created.count) {
-          await tx.learnerPlatformActivity.upsert({ where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } }, create: { userId: user.id, platformId: "learning-studio", completedWork: 1 }, update: { completedWork: { increment: 1 } } });
-        }
         const amount = created.count ? (activityType === "video" ? 10 : 15) : 0;
         if (amount) {
           const wallet = await tx.coinWallet.upsert({ where: { userId: user.id }, create: { userId: user.id, balance: amount }, update: { balance: { increment: amount } } });
           await tx.coinTransaction.create({ data: { userId: user.id, rewardType: activityType === "video" ? "video_completion" : "quiz_completion", amount, referenceId: randomUUID(), idempotencyKey: `studio:${activityType}:${activityKey}`, balanceAfter: wallet.balance } });
         }
         const wallet = await tx.coinWallet.findUnique({ where: { userId: user.id } });
-        return { completed: true, coins_awarded: amount, coin_balance: wallet?.balance ?? 0n };
+        return { completed: true, newly_completed: Boolean(created.count), coins_awarded: amount, coin_balance: wallet?.balance ?? 0n };
       });
+      if (result.newly_completed) {
+        await prisma.learnerPlatformActivity.upsert({ where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } }, create: { userId: user.id, platformId: "learning-studio", completedWork: 1 }, update: { completedWork: { increment: 1 } } }).catch(() => null);
+      }
       return NextResponse.json({ activity_type: activityType, activity_key: activityKey, completed: result.completed, coins_awarded: result.coins_awarded, balance: Number(result.coin_balance) });
     } catch { return unavailable(); }
   }
@@ -97,10 +97,8 @@ export async function POST(request: NextRequest) {
     }
     const savedProgress = body.studio_progress as Prisma.InputJsonObject;
     const doneCount = Array.isArray(savedProgress.done) ? savedProgress.done.length : 0;
-    await prisma.$transaction([
-      prisma.learnerStudioProgress.upsert({ where: { userId: user.id }, create: { userId: user.id, progress: savedProgress }, update: { progress: savedProgress } }),
-      prisma.learnerPlatformActivity.upsert({ where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } }, create: { userId: user.id, platformId: "learning-studio", completedWork: doneCount }, update: { completedWork: doneCount } }),
-    ]).catch(() => null);
+    await prisma.learnerStudioProgress.upsert({ where: { userId: user.id }, create: { userId: user.id, progress: savedProgress }, update: { progress: savedProgress } }).catch(() => null);
+    await prisma.learnerPlatformActivity.upsert({ where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } }, create: { userId: user.id, platformId: "learning-studio", completedWork: doneCount }, update: { completedWork: doneCount } }).catch(() => null);
     return NextResponse.json({ saved: true });
   }
 

@@ -14,7 +14,7 @@ export default async function DashboardPage() {
     prisma.coinWallet.findUnique({ where: { userId: user.id } }),
     prisma.profile.findUnique({ where: { id: user.id }, select: { showOnLeaderboard: true } }),
     prisma.coinWallet.findMany({ where: { user: { showOnLeaderboard: true } }, orderBy: [{ balance: "desc" }, { userId: "asc" }], take: 10, include: { user: { select: { id: true, fullName: true, email: true } } } }),
-    prisma.learnerPlatformActivity.findMany({ where: { userId: user.id }, orderBy: { lastVisitedAt: "desc" } }),
+    prisma.learnerPlatformActivity.findMany({ where: { userId: user.id }, orderBy: { lastVisitedAt: "desc" } }).catch(() => []),
     prisma.learnerStudioProgress.findUnique({ where: { userId: user.id } }),
   ]);
   const leaderboardEntries = leaders.map((entry, index) => ({ user_id: entry.userId, display_name: entry.user.fullName || entry.user.email?.split("@")[0] || "Learner", coins: entry.balance, rank: index + 1 }));
