@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./cursor-flow.css";
+import "./responsive-polish.css";
 
 export const metadata: Metadata = {
 	title: "NXGENVARSITY × PRERANA",

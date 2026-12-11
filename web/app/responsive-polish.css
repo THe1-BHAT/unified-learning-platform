@@ -1,0 +1,70 @@
+/* Shared viewport refinements for the public, learner, checkout, and admin pages. */
+@media (max-width: 900px) {
+  .about-principle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-principle { min-height: 220px; }
+  .platform-title-row { align-items: flex-start; }
+  .account-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .about-header { gap: 12px; }
+  .about-header nav { gap: clamp(7px, 2.2vw, 14px); }
+  .about-purpose { grid-template-columns: minmax(0, 1fr); }
+  .about-purpose-mark { display: none; }
+  .account-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .account-stat { min-width: 0; }
+  .account-stat-copy { min-width: 0; }
+  .account-stat-copy small { letter-spacing: .08em; }
+  .auth-shell.checkout-shell { grid-template-columns: minmax(0, 1fr); }
+  .checkout-shell > .form-panel { width: 100%; max-width: none; }
+}
+
+@media (max-width: 560px) {
+  .about-header { height: auto; min-height: 76px; flex-wrap: wrap; padding-block: 10px; }
+  .about-header nav { margin-left: auto; }
+  .about-header nav a { white-space: nowrap; }
+  .about-principle-grid { grid-template-columns: minmax(0, 1fr); }
+  .account-stats { grid-template-columns: minmax(0, 1fr); }
+  .checkout-shell { padding-inline: 18px; }
+  .checkout-shell .checkout-card,
+  .checkout-shell .form-panel { min-width: 0; }
+  .admin-platform-panel,
+  .account-card,
+  .platform-card { min-width: 0; }
+}
+
+@media (max-width: 390px) {
+  .intro-page,
+  .about-page,
+  .platform-shell { padding-inline: 14px; }
+  .intro-header,
+  .platform-header { gap: 8px; }
+  .intro-brand { gap: 5px; }
+  .intro-brand img { width: 104px; }
+  .intro-brand > span { font-size: 16px; }
+  .intro-brand strong { font-size: 8px; }
+  .intro-nav { gap: 3px; font-size: 10px; }
+  .intro-nav .intro-about-button { padding-inline: 7px; }
+  .intro-nav .intro-login { padding-inline: 9px; }
+  .about-brand img { width: 104px; }
+  .about-brand > span { font-size: 16px; }
+  .about-brand strong { font-size: 8px; }
+  .about-header nav { gap: 6px; }
+  .about-header nav .about-login-link { padding-inline: 9px; }
+  .platform-header > a { font-size: 8px; }
+  .platform-header-nav { gap: 4px; }
+  .platform-header-nav a,
+  .platform-header-nav button { padding-inline: 7px; font-size: 8px; }
+  .platform-title-row { gap: 10px; }
+  .platform-card { gap: 11px; padding: 17px 14px; }
+  .platform-card-copy { padding-right: 10px; }
+  .platform-card-arrow { right: 13px; }
+  .account-dashboard-shell,
+  .admin-platform-shell { padding-inline: 12px; }
+  .account-dashboard-actions { flex-direction: column; align-items: stretch; }
+  .account-dashboard-actions a { flex: initial; }
+  .account-section-heading { align-items: flex-start; }
+  .learner-activity-list li { grid-template-columns: 30px minmax(0, 1fr); }
+  .activity-site-icon { width: 30px; height: 30px; }
+  .checkout-shell { padding-inline: 14px; }
+}
