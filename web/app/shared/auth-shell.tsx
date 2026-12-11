@@ -33,9 +33,9 @@ function resetBackgroundPointer(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty("--pointer-glow-opacity", "0");
 }
 
-export function AuthShell({ children }: { children: ReactNode }) {
+export function AuthShell({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <main className="auth-shell" onPointerMove={moveBackgroundWithPointer} onPointerLeave={resetBackgroundPointer}>
+    <main className={`auth-shell ${className}`.trim()} onPointerMove={moveBackgroundWithPointer} onPointerLeave={resetBackgroundPointer}>
       <div className="auth-ambient auth-ambient-one" aria-hidden="true" />
       <div className="auth-ambient auth-ambient-two" aria-hidden="true" />
       <div className="auth-pointer-glow" aria-hidden="true" />

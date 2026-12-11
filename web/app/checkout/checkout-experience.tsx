@@ -249,7 +249,7 @@ export default function CheckoutExperience({
   }
 
   return (
-    <AuthShell>
+    <AuthShell className="checkout-shell">
       <section className="brand-panel checkout-summary-panel" aria-label="Order summary">
         <div className="brand-topline">
           <a className="checkout-back-link" href="/studio/">

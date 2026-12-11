@@ -187,7 +187,7 @@ export default function AuthExperience() {
   }
 
   return (
-    <main className="auth-shell">
+    <main className="auth-shell login-shell">
       <CursorFlow />
       <div className="auth-ambient auth-ambient-one" aria-hidden="true" />
       <div className="auth-ambient auth-ambient-two" aria-hidden="true" />
