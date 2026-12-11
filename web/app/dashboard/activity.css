@@ -2,6 +2,7 @@
 .account-dashboard-panel{width:min(100%,1160px);max-width:1160px;display:grid;gap:23px;padding:0}
 .account-dashboard-header{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;padding:5px 2px 23px;border-bottom:1px solid rgba(71,108,102,.16)}
 .account-dashboard-header h1{margin:6px 0 7px;color:#21343e;font:750 clamp(32px,4vw,48px)/1.08 Manrope,Arial,sans-serif;letter-spacing:-.05em}
+.account-name-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.account-role-badge{display:inline-flex;align-items:center;min-height:23px;padding:0 9px;border:1px solid rgba(169,124,56,.25);border-radius:999px;background:linear-gradient(135deg,#fbf1d8,#fff9e9);color:#9a7135;font-size:8px;font-weight:800;letter-spacing:.14em;box-shadow:0 3px 8px rgba(121,93,46,.06)}
 .account-dashboard-header>div>p:last-child{margin:0;color:#71827e;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .account-dashboard-header>div>p:last-child span{padding:0 5px;color:#9aad9f}
 .account-eyebrow{margin:0;color:#65837a;font-size:9px;font-weight:800;letter-spacing:.17em}

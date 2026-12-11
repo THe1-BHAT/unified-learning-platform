@@ -30,7 +30,7 @@ export default async function DashboardPage() {
         <header className="account-dashboard-header">
           <div>
             <p className="account-eyebrow">NXGENVARSITY <span>×</span> PRERANA · LEARNING SPACE</p>
-            <h1>Welcome{user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}</h1>
+            <div className="account-name-row"><h1>Welcome{user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}</h1>{user.role === "admin" && <span className="account-role-badge">ADMIN</span>}</div>
             <p>{user.email} <span>·</span> Your learning record, all in one place.</p>
           </div>
           <nav className="account-dashboard-actions" aria-label="Learning shortcuts">
