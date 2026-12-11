@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     prisma.learnerActivityStats.findUnique({ where: { userId: user.id } }),
     prisma.learnerStudioProgress.findUnique({ where: { userId: user.id } }),
     prisma.learnerStudioCompletion.findMany({ where: { userId: user.id }, select: { activityType: true, activityKey: true } }),
-    prisma.coinWallet.findMany({ where: { user: { showOnLeaderboard: true } }, orderBy: [{ balance: "desc" }, { userId: "asc" }], include: { user: { select: { id: true, fullName: true, email: true } } }, take: showAll ? 100 : 3, skip: leaderboardOffset }),
+    prisma.coinWallet.findMany({ where: { user: { role: "learner", showOnLeaderboard: true } }, orderBy: [{ balance: "desc" }, { userId: "asc" }], include: { user: { select: { id: true, fullName: true, email: true } } }, take: showAll ? 100 : 3, skip: leaderboardOffset }),
   ]);
   const leaderboard = allLeaders.map((entry, index) => ({ user_id: entry.userId, display_name: entry.user.fullName || entry.user.email?.split("@")[0] || "Learner", coins: Number(entry.balance), rank: leaderboardOffset + index + 1 }));
 

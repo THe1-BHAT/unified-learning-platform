@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   const [wallet, profile, leaders, activity, studio] = await Promise.all([
     prisma.coinWallet.findUnique({ where: { userId: user.id } }),
     prisma.profile.findUnique({ where: { id: user.id }, select: { showOnLeaderboard: true } }),
-    prisma.coinWallet.findMany({ where: { user: { showOnLeaderboard: true } }, orderBy: [{ balance: "desc" }, { userId: "asc" }], take: 10, include: { user: { select: { id: true, fullName: true, email: true } } } }),
+    prisma.coinWallet.findMany({ where: { user: { role: "learner", showOnLeaderboard: true } }, orderBy: [{ balance: "desc" }, { userId: "asc" }], take: 10, include: { user: { select: { id: true, fullName: true, email: true } } } }),
     prisma.learnerPlatformActivity.findMany({ where: { userId: user.id }, orderBy: { lastVisitedAt: "desc" } }).catch(() => []),
     prisma.learnerStudioProgress.findUnique({ where: { userId: user.id } }),
   ]);
@@ -55,7 +55,7 @@ export default async function DashboardPage() {
 
           <section className="account-card account-community-card" aria-labelledby="leaderboard-heading">
             <div className="account-section-heading"><div><p className="account-eyebrow">LEARN TOGETHER</p><h2 id="leaderboard-heading">Coin leaderboard</h2></div><span className="community-medal">✧</span></div>
-            <form action={setLeaderboardVisibility} className="leaderboard-optin"><span>{profile?.showOnLeaderboard ? "Your name is visible to signed-in learners." : "Your name stays private unless you opt in."}</span><input type="hidden" name="visible" value={profile?.showOnLeaderboard ? "false" : "true"} /><button type="submit">{profile?.showOnLeaderboard ? "Opt out" : "Join leaderboard"}</button></form>
+            {user.role === "learner" ? <form action={setLeaderboardVisibility} className="leaderboard-optin"><span>{profile?.showOnLeaderboard ? "Your name is visible to signed-in learners." : "Your name stays private unless you opt in."}</span><input type="hidden" name="visible" value={profile?.showOnLeaderboard ? "false" : "true"} /><button type="submit">{profile?.showOnLeaderboard ? "Opt out" : "Join leaderboard"}</button></form> : <p className="leaderboard-optin admin-leaderboard-note">Showing learner accounts that chose to join. Admin accounts are not ranked.</p>}
             {leaderboardEntries.length ? <ol className="leaderboard-list">{leaderboardEntries.map((entry) => <li key={entry.user_id}><span className="leaderboard-rank">{String(entry.rank).padStart(2, "0")}</span><span className="leaderboard-name">{entry.display_name}{entry.user_id === user.id ? " (you)" : ""}</span><strong>{Number(entry.coins).toLocaleString("en-IN")} <small>coins</small></strong></li>)}</ol> : <p className="leaderboard-empty">The leaderboard will fill as learners opt in and earn coins.</p>}
             <a className="account-community-link" href="/platforms">Find your next course <span>→</span></a>
           </section>
