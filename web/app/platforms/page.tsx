@@ -23,7 +23,7 @@ export default async function PlatformsPage() {
         <p className="platform-intro">Welcome{user.fullName ? `, ${user.fullName}` : ""}. Open a learning space with your shared account.</p>
         <div className="platform-grid">
           {platforms.map((platform) => (
-            <a className="platform-card" href={platform.href} key={platform.id}>
+            <a className="platform-card" href={`/go/${platform.id}`} key={platform.id}>
               <span className="platform-card-icon" aria-hidden="true">✦</span>
               <span className="platform-card-copy"><strong>{platform.name}</strong><span>{platform.description}</span></span>
               <span className="platform-card-arrow" aria-hidden="true">→</span>

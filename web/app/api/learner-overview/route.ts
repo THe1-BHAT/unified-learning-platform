@@ -74,6 +74,9 @@ export async function POST(request: NextRequest) {
     try {
       const result = await prisma.$transaction(async (tx) => {
         const created = await tx.learnerStudioCompletion.createMany({ data: [{ userId: user.id, activityType, activityKey }], skipDuplicates: true });
+        if (created.count) {
+          await tx.learnerPlatformActivity.upsert({ where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } }, create: { userId: user.id, platformId: "learning-studio", completedWork: 1 }, update: { completedWork: { increment: 1 } } });
+        }
         const amount = created.count ? (activityType === "video" ? 10 : 15) : 0;
         if (amount) {
           const wallet = await tx.coinWallet.upsert({ where: { userId: user.id }, create: { userId: user.id, balance: amount }, update: { balance: { increment: amount } } });
@@ -91,7 +94,12 @@ export async function POST(request: NextRequest) {
     if (new TextEncoder().encode(serialized).length > 262144) {
       return NextResponse.json({ error: "Learning progress is too large to save." }, { status: 413 });
     }
-    await prisma.learnerStudioProgress.upsert({ where: { userId: user.id }, create: { userId: user.id, progress: body.studio_progress as object }, update: { progress: body.studio_progress as object } }).catch(() => null);
+    const savedProgress = body.studio_progress as Record<string, unknown>;
+    const doneCount = Array.isArray(savedProgress.done) ? savedProgress.done.length : 0;
+    await prisma.$transaction([
+      prisma.learnerStudioProgress.upsert({ where: { userId: user.id }, create: { userId: user.id, progress: savedProgress }, update: { progress: savedProgress } }),
+      prisma.learnerPlatformActivity.upsert({ where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } }, create: { userId: user.id, platformId: "learning-studio", completedWork: doneCount }, update: { completedWork: doneCount } }),
+    ]).catch(() => null);
     return NextResponse.json({ saved: true });
   }
 

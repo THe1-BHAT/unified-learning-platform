@@ -40,6 +40,14 @@ export async function GET(
     return NextResponse.redirect(login);
   }
 
+  if (isEntry) {
+    await prisma.learnerPlatformActivity.upsert({
+      where: { userId_platformId: { userId: user.id, platformId: "learning-studio" } },
+      create: { userId: user.id, platformId: "learning-studio", visits: 1 },
+      update: { visits: { increment: 1 }, lastVisitedAt: new Date() },
+    }).catch(() => null);
+  }
+
   const demoSubscribedIds = (request.cookies.get("nxv-subscribed-uid")?.value ?? "")
     .split(",")
     .map((id) => id.trim());

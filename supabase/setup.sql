@@ -95,6 +95,18 @@ CREATE TABLE "learner_studio_completions" (
     CONSTRAINT "learner_studio_completions_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE "learner_platform_activity" (
+    "user_id" UUID NOT NULL,
+    "platform_id" TEXT NOT NULL,
+    "visits" INTEGER NOT NULL DEFAULT 0,
+    "last_visited_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "completed_work" INTEGER NOT NULL DEFAULT 0,
+    "updated_at" TIMESTAMPTZ(6) NOT NULL,
+    CONSTRAINT "learner_platform_activity_pkey" PRIMARY KEY ("user_id", "platform_id"),
+    CONSTRAINT "learner_platform_activity_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "profiles"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+CREATE INDEX "learner_platform_activity_platform_id_last_visited_at_idx" ON "learner_platform_activity"("platform_id", "last_visited_at");
+
 -- CreateTable
 CREATE TABLE "courses" (
     "id" UUID NOT NULL DEFAULT gen_random_uuid(),

@@ -85,6 +85,7 @@ model Profile {
   learnerStats LearnerActivityStats?
   studioProgress LearnerStudioProgress?
   studioCompletions LearnerStudioCompletion[]
+  platformActivity LearnerPlatformActivity[]
   authTokens AuthToken[]
   @@map("profiles")
 }
@@ -140,6 +141,19 @@ model LearnerStudioCompletion {
   user         Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId, activityType, activityKey])
   @@map("learner_studio_completions")
+}
+
+model LearnerPlatformActivity {
+  userId       String   @map("user_id") @db.Uuid
+  platformId   String   @map("platform_id")
+  visits       Int      @default(0)
+  lastVisitedAt DateTime @default(now()) @map("last_visited_at") @db.Timestamptz(6)
+  completedWork Int     @default(0) @map("completed_work")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user         Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, platformId])
+  @@index([platformId, lastVisitedAt])
+  @@map("learner_platform_activity")
 }
 
 model Course {
