@@ -59,7 +59,7 @@ Tasks:
 
 - Create a TypeScript monorepo using pnpm workspaces.
 - Add `apps/web` (Next.js) and `apps/api` (NestJS).
-- Add PostgreSQL, Prisma migrations, Redis, Docker Compose, environment-variable templates, linting, formatting, and tests.
+- Add Supabase PostgreSQL, Prisma schema management, environment-variable templates, linting, formatting, and tests.
 - Add CI that runs type checking, linting, and tests for every pull request.
 - Deploy a preview environment.
 
@@ -165,7 +165,7 @@ Tasks:
 
 ### Day 3
 
-- Scaffold monorepo, web app, API, Docker, PostgreSQL, and CI.
+- Set up the web app, Supabase PostgreSQL, and CI.
 - Confirm every team member can run it locally.
 
 ### Day 4–5

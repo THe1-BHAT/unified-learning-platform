@@ -28,7 +28,7 @@ Open http://127.0.0.1:4173. Main routes use URL hashes. The demo login is availa
 
 ## Unified platform directory
 
-The Next.js host provides a shared, authenticated platform directory at `/platforms`. It reads active entries from the Docker Postgres `platform_registry` table through Prisma and falls back to `NEXT_PUBLIC_PLATFORM_REGISTRY` or the existing `/studio/` learning site. Users choose a destination before login or from the directory after login; the selected same-origin path is carried through account verification.
+The Next.js host provides a shared, authenticated platform directory at `/platforms`. It reads active entries from the Supabase PostgreSQL `platform_registry` table through Prisma and falls back to `NEXT_PUBLIC_PLATFORM_REGISTRY` or the existing `/studio/` learning site. Users choose a destination before login or from the directory after login; the selected same-origin path is carried through account verification.
 
 To add a platform, deploy or proxy it behind a path on the same origin (for example `/data/`), configure that path's authentication and access checks, then add its `id`, `name`, `description`, and `href` to `NEXT_PUBLIC_PLATFORM_REGISTRY` or the `platform_registry` table using Prisma Studio. Protect that path with the host's signed account session and platform-specific access checks. A separate hostname cannot read this app's session cookie: it needs an explicit SSO flow, such as an OIDC authorization-code handoff, before it can offer the same login. The registry publishes the choice; deployment routing and authorization for the platform path must also be configured.
 

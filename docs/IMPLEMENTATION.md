@@ -12,7 +12,7 @@ Deliverable: signed-off scope and a content inventory spreadsheet/JSON, with a n
 ## Phase 1 — foundation (3–5 days)
 
 1. Create the new monorepo and TypeScript workspace.
-2. Configure Next.js, NestJS, Prisma/PostgreSQL, Redis, Docker Compose, environment validation, linting, formatting, commit checks, and GitHub Actions.
+2. Configure Next.js, Prisma with Supabase PostgreSQL, environment validation, linting, formatting, commit checks, and GitHub Actions.
 3. Implement users, roles, login/logout, secure session handling, `courses`, and empty dashboard/catalog endpoints.
 4. Deploy a protected preview environment and establish database migration workflow.
 
@@ -76,7 +76,7 @@ Everyone reviews pull requests outside their primary area. Pair on Phase 2; it c
 ## First build ticket sequence
 
 1. Repository/workspace and CI
-2. Database schema and local Docker services
+2. Supabase database schema and connection setup
 3. Authentication/session vertical slice
 4. Catalog/course schema + seed data
 5. Enrollment authorization guard
